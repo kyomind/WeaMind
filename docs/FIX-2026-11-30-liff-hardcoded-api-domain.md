@@ -5,7 +5,7 @@
 ## MEMOS
 
 - 狀態：修正已在 `fix/liff-same-origin-api` 分支提交，尚未合併、發版或部署。
-- 下一步：合併後發版，再到 `weamind-infra` 更新映像版本並部署；部署後在 LINE 實測「設定住家／公司」。另需確認 LINE Developers 的 LIFF Endpoint URL 已指向 `https://k8s.kyomind.tw/static/liff/location/index.html`。
+- 下一步：合併後發版，再到 `weamind-infra` 更新映像版本並部署；部署後在 LINE 實測「設定住家／公司」。LIFF Endpoint URL 已於 2026-11-30 改好（見下方）。
 
 ## 背景
 
@@ -32,4 +32,4 @@
 ## 限制
 
 - `app/core/config.py` 的 `BASE_URL` 預設值仍是 `https://api.kyomind.tw`，正式環境由 ConfigMap 覆寫，因此保留不動。
-- LIFF Endpoint URL 屬 LINE Developers 後台設定，不在 repo 內；若仍指向 `api.kyomind.tw`，LIFF 登入後會被導回舊網域。
+- LIFF Endpoint URL 屬 LINE Developers 後台設定，不在 repo 內。2026-11-30 檢查時仍是 `https://api.kyomind.tw/static/liff/location/index.html`，已改為 `https://k8s.kyomind.tw/static/liff/location/index.html`（位置：LINE Developers → WeaMind 設定地點 channel → LIFF → WeaMind 地點設定 → Endpoint URL）。日後切換網域時，這裡要跟 ConfigMap 的 `BASE_URL` 一起改。
