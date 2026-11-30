@@ -1,5 +1,5 @@
 // LIFF Location Setting App
-// AUTO_UPDATE_VERSION: 20250911-1445 (AI can update this timestamp when making changes - Converted comments to English with // format)
+// AUTO_UPDATE_VERSION: 20261130-2341 (AI can update this timestamp when making changes - Converted comments to English with // format)
 class LocationApp {
     constructor() {
         this.adminData = {};
@@ -265,7 +265,7 @@ class LocationApp {
 
     async loadAdminData() {
         try {
-            const response = await fetch('https://api.kyomind.tw/static/data/tw_admin_divisions.json');
+            const response = await fetch('/static/data/tw_admin_divisions.json');
             if (!response.ok) {
                 throw new Error('Failed to load admin data');
             }
@@ -453,7 +453,7 @@ class LocationApp {
             };
 
             // Submit to backend
-            const response = await fetch('https://api.kyomind.tw/users/locations', {
+            const response = await fetch('/users/locations', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
