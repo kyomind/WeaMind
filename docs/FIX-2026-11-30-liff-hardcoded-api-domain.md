@@ -45,6 +45,7 @@
 - 修正：URI 改為 LIFF URL `https://liff.line.me/2007938807-GQzRrDoy`，由 LINE 導向後台的 LIFF Endpoint URL；日後換網域只需改後台，不必重建選單。
 - 套用：`make upload IMAGE=docs/rich_menu/rich_menu.png` 建立 `richmenu-9fecb5cb6bd44c84249eea2993ac97d0` 並設為預設。圖片與舊預設選單的 SHA-256 相同，版面不變。
 - 驗證：LINE API 回報的預設選單即為新 ID，6 個動作與設定檔一致；`https://liff.line.me/2007938807-GQzRrDoy` 回 200。
+- 改用 LIFF URL 後，頁面依 LIFF app 的 Size 開啟；原本是 Compact（只佔下半部），2026-12-01 在 LINE Developers（LIFF → WeaMind 地點設定 → Size）改為 Full，恢復全頁。
 - `make upload*` 原本會因 `ModuleNotFoundError: No module named 'app'` 失敗，已在 Makefile 補 `PYTHONPATH=.`。
 - `scripts/check_liff_health.sh` 的檢查網址也改為 `k8s.kyomind.tw`。
 - 舊選單 `richmenu-7dae5b21b98c6c67847aed1beadd10c6`（前一個預設）、`richmenu-892062fd07c9f2da12e5a3262ff842ae`、`richmenu-133053dd2e7375a8ab18ced0deb51708` 已以 `make upload-delete` 刪除；`make upload-list` 只剩 `richmenu-9fecb5cb6bd44c84249eea2993ac97d0`。
