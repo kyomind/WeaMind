@@ -137,7 +137,7 @@ def execute_postback(plan: PostbackPlan) -> ReplyRecipe:
             choices=(
                 UriChoice("🔄 更新", "https://github.com/kyomind/WeaMind/blob/main/CHANGELOG.md"),
                 UriChoice("📖 使用說明", "https://github.com/kyomind/WeaMind/blob/main/README.md"),
-                UriChoice("ℹ️ 專案介紹", "https://api.kyomind.tw/static/about/index.html"),
+                UriChoice("ℹ️ 專案介紹", f"{settings.BASE_URL}/static/about/index.html"),
             ),
         )
     return action.recipe

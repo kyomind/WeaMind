@@ -78,7 +78,7 @@ async def metrics() -> Response:
 
 
 # Register routers from modules
-app.include_router(user_router, tags=["user"])  # no prefix because the domain is api.kyomind.tw
+app.include_router(user_router, tags=["user"])  # no prefix; LIFF calls it same-origin
 app.include_router(line_router, tags=["line"])
 
 # Mount static files for LIFF

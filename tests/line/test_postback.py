@@ -179,13 +179,14 @@ def test_execute_location_settings_recipe() -> None:
 
 def test_execute_other_menu_recipe() -> None:
     """Build all existing information links in their stable order."""
-    recipe = execute_postback(prepare_postback("action=other&type=menu", "user"))
+    with patch("app.line.postback.settings.BASE_URL", "https://example.test"):
+        recipe = execute_postback(prepare_postback("action=other&type=menu", "user"))
     assert recipe == UriChoicesRecipe(
         text="請選擇想了解的資訊：",
         choices=(
             UriChoice("🔄 更新", "https://github.com/kyomind/WeaMind/blob/main/CHANGELOG.md"),
             UriChoice("📖 使用說明", "https://github.com/kyomind/WeaMind/blob/main/README.md"),
-            UriChoice("ℹ️ 專案介紹", "https://api.kyomind.tw/static/about/index.html"),
+            UriChoice("ℹ️ 專案介紹", "https://example.test/static/about/index.html"),
         ),
     )
 
