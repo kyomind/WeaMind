@@ -8,7 +8,8 @@
 - 2026-12-01 另外發現 Rich Menu「設定地點」按鈕的 URI 也寫死舊網域，已建立新的預設選單改用 LIFF URL（見下方「Rich Menu」）。
 - 2026-12-01 Kyo 已在 LINE 實測設定成功，並同意刪除舊的 3 個 Rich Menu，已刪除。
 - 2026-12-01 實測儲存時出現「伺服器暫時無法服務」：v1.3.1 起 `LINE_CHANNEL_ID` 為必填，但 K8s 沒設定，`POST /users/locations` 一律回 500。已在 weamind-infra 的 ConfigMap 補上並重新部署（見下方「LINE_CHANNEL_ID」）。
-- 下一步：Kyo 在 LINE 實際儲存一次住家或公司。
+- 2026-12-01 Kyo 在 LINE 實際儲存成功，問題全部解決。
+- 下一步：沒有待辦。
 
 ## 背景
 
