@@ -34,7 +34,9 @@ class Settings(BaseSettings):
     ENABLE_ID_TOKEN_SIGNATURE_VERIFICATION: bool = True
 
     # Application URL settings
-    BASE_URL: str = "https://api.kyomind.tw"
+    # Required with no default: a missing value fails at startup instead of
+    # silently pointing LINE links at a retired domain
+    BASE_URL: str
 
     # Processing lock settings
     PROCESSING_LOCK_ENABLED: bool = True

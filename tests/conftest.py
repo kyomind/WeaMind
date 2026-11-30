@@ -16,6 +16,7 @@ os.environ["POSTGRES_USER"] = "test_user"
 os.environ["POSTGRES_PASSWORD"] = "test_password"
 os.environ["POSTGRES_HOST"] = "localhost"
 os.environ["POSTGRES_DB"] = "test_db"
+os.environ["BASE_URL"] = "https://example.test"
 
 sys.path.append(str(Path(__file__).resolve().parent.parent))
 
