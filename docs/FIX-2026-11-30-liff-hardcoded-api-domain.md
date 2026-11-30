@@ -4,8 +4,8 @@
 
 ## MEMOS
 
-- 狀態：修正已在 `fix/liff-same-origin-api` 分支提交，尚未合併、發版或部署。
-- 下一步：合併後發版，再到 `weamind-infra` 更新映像版本並部署；部署後在 LINE 實測「設定住家／公司」。LIFF Endpoint URL 已於 2026-11-30 改好（見下方）。
+- 狀態：已合併（PR #150）、發版 v1.3.2，並於 2026-12-01 部署到 K8s（weamind-infra PR #16，`make deploy`）。
+- 下一步：Kyo 在 LINE 實際設定一次住家或公司，確認可以儲存。除此之外沒有待辦。
 
 ## 背景
 
@@ -28,6 +28,14 @@
 - `uv run pytest`：355 passed。
 - `uv run ruff check .`、`ruff format --check .`：通過。
 - 修正前實測：`https://api.kyomind.tw/health` 回 502；`https://k8s.kyomind.tw/static/liff/location/index.html` 回 200。
+
+## 部署後驗證（2026-12-01）
+
+- `kubectl rollout status` 成功，2 個新 Pod `1/1 Running`、0 重啟，分別在兩個 worker。
+- `https://k8s.kyomind.tw/health` 回 200。
+- 線上 `app.js` 版本為 `20261130-2341`，兩個 `fetch` 都是相對路徑。
+- `/static/data/tw_admin_divisions.json` 回 200；不帶 token 的 `POST /users/locations` 回 401，代表請求有進到應用的驗證流程。
+- 尚未在 LINE App 內實際完成一次設定。
 
 ## 限制
 
