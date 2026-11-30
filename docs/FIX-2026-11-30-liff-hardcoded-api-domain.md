@@ -61,5 +61,5 @@
 
 ## 限制
 
-- `app/core/config.py` 的 `BASE_URL` 原本預設為 `https://api.kyomind.tw`。單機版 app 已停用，2026-12-01 改為必填、沒有預設值（PR #151），漏設時啟動就會失敗，不會再悄悄連到舊網域。正式環境由 ConfigMap 提供；本機開發要在 `.env` 設定 `BASE_URL`。
+- `app/core/config.py` 的 `BASE_URL` 原本預設為 `https://api.kyomind.tw`。單機版 app 已停用，2026-12-01 改為必填、沒有預設值（PR #151），漏設時啟動就會失敗，不會再悄悄連到舊網域。正式環境由 K8s ConfigMap 提供；WeaMind 是 LINE webhook server，不在本機執行，測試則在 `tests/` 內自行設定。
 - LIFF Endpoint URL 屬 LINE Developers 後台設定，不在 repo 內。2026-11-30 檢查時仍是 `https://api.kyomind.tw/static/liff/location/index.html`，已改為 `https://k8s.kyomind.tw/static/liff/location/index.html`（位置：LINE Developers → WeaMind 設定地點 channel → LIFF → WeaMind 地點設定 → Endpoint URL）。日後切換網域時，這裡要跟 ConfigMap 的 `BASE_URL` 一起改。
