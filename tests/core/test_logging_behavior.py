@@ -93,6 +93,7 @@ def run_logging_probe(base_dir: Path, env: str, debug: bool) -> ProbeResult:
         "POSTGRES_DB": "test_db",
         "LINE_CHANNEL_SECRET": "TEST_SECRET",  # noqa: S105
         "LINE_CHANNEL_ACCESS_TOKEN": "TEST_ACCESS_TOKEN",  # noqa: S105
+        "BASE_URL": "https://example.test",
     }
     # cwd is the temp dir so no .env file can be picked up by the settings loader.
     completed = subprocess.run(  # noqa: S603

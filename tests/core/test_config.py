@@ -34,6 +34,7 @@ class TestSettings:
             POSTGRES_DB="test_db",
             LINE_CHANNEL_SECRET="test_secret",
             LINE_CHANNEL_ACCESS_TOKEN="test_token",
+            BASE_URL="https://example.test",
             ENV="development",
         )
         assert test_settings.is_development is True
@@ -46,6 +47,7 @@ class TestSettings:
             POSTGRES_DB="test_db",
             LINE_CHANNEL_SECRET="test_secret",
             LINE_CHANNEL_ACCESS_TOKEN="test_token",
+            BASE_URL="https://example.test",
             ENV="dev",
         )
         assert test_settings_dev.is_development is True
@@ -58,6 +60,7 @@ class TestSettings:
             POSTGRES_DB="test_db",
             LINE_CHANNEL_SECRET="test_secret",
             LINE_CHANNEL_ACCESS_TOKEN="test_token",
+            BASE_URL="https://example.test",
             ENV="production",
         )
         assert test_settings_prod.is_development is False
@@ -75,6 +78,7 @@ class TestSettings:
             POSTGRES_DB="test_db",
             LINE_CHANNEL_SECRET="test_secret",
             LINE_CHANNEL_ACCESS_TOKEN="test_token",
+            BASE_URL="https://example.test",
             ENV="production",
         )
         assert test_settings_prod.is_production is True
@@ -87,6 +91,7 @@ class TestSettings:
             POSTGRES_DB="test_db",
             LINE_CHANNEL_SECRET="test_secret",
             LINE_CHANNEL_ACCESS_TOKEN="test_token",
+            BASE_URL="https://example.test",
             ENV="prod",
         )
         assert test_settings_prod2.is_production is True
@@ -99,6 +104,7 @@ class TestSettings:
             POSTGRES_DB="test_db",
             LINE_CHANNEL_SECRET="test_secret",
             LINE_CHANNEL_ACCESS_TOKEN="test_token",
+            BASE_URL="https://example.test",
             ENV="development",
         )
         assert test_settings_dev.is_production is False
@@ -112,6 +118,7 @@ class TestSettings:
             POSTGRES_DB="test_db",
             LINE_CHANNEL_SECRET="test_secret",
             LINE_CHANNEL_ACCESS_TOKEN="test_token",
+            BASE_URL="https://example.test",
             DATABASE_URL="postgresql://custom_url",
         )
         assert test_settings.database_url == "postgresql://custom_url"
@@ -127,6 +134,7 @@ class TestSettings:
             POSTGRES_PORT=5432,
             LINE_CHANNEL_SECRET="test_secret",
             LINE_CHANNEL_ACCESS_TOKEN="test_token",
+            BASE_URL="https://example.test",
             DATABASE_URL=None,  # Explicitly set to None
         )
         expected_url = "postgresql+psycopg://test_user:test_password@localhost:5432/test_db"
@@ -142,6 +150,7 @@ class TestSettings:
             POSTGRES_PORT=5433,
             LINE_CHANNEL_SECRET="test_secret",
             LINE_CHANNEL_ACCESS_TOKEN="test_token",
+            BASE_URL="https://example.test",
             DATABASE_URL=None,  # Explicitly set to None
         )
         expected_url = "postgresql+psycopg://test_user:test_password@localhost:5433/test_db"
