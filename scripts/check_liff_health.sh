@@ -3,7 +3,7 @@
 # LIFF Health Check Script
 # 檢查 LIFF 頁面是否正常載入
 
-LIFF_URL="https://api.kyomind.tw/static/liff/location/index.html"
+LIFF_URL="https://k8s.kyomind.tw/static/liff/location/index.html"
 LIFF_SDK_URL="https://static.line-scdn.net/liff/edge/2/sdk.js"
 
 echo "🔍 Checking LIFF health..."

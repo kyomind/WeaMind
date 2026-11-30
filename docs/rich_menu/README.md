@@ -50,7 +50,7 @@
 - 查公司：`action=weather&type=office`
 - 最近查過：`action=recent_queries`
 - 地圖查詢（URI）：`https://line.me/R/nv/location/`
-- 設定地點（URI）：`https://api.kyomind.tw/static/liff/location/index.html`
+- 設定地點（URI）：`https://liff.line.me/2007938807-GQzRrDoy`（LIFF URL，由 LINE 導向後台 LIFF Endpoint URL；換網域時改後台即可，不必重建選單）
 - 其它：`action=other&type=menu`
 
 「地圖查詢」直接開啟 LINE 原生位置畫面，不再先回覆提示與 Quick Reply。使用者選點或送出目前位置後，沿用現有位置訊息的天氣查詢流程；六宮格圖片、名稱與點擊區域不變。舊選單的 `action=weather&type=current` Postback 處理保留相容。

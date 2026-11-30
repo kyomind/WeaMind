@@ -5,7 +5,8 @@
 ## MEMOS
 
 - 狀態：已合併（PR #150）、發版 v1.3.2，並於 2026-12-01 部署到 K8s（weamind-infra PR #16，`make deploy`）。
-- 下一步：Kyo 在 LINE 實際設定一次住家或公司，確認可以儲存。除此之外沒有待辦。
+- 2026-12-01 另外發現 Rich Menu「設定地點」按鈕的 URI 也寫死舊網域，已建立新的預設選單改用 LIFF URL（見下方「Rich Menu」）。
+- 下一步：Kyo 在 LINE 從 Rich Menu 與聊天室連結各實際設定一次，確認可以儲存。舊的 3 個 Rich Menu 是否刪除由 Kyo 決定。
 
 ## 背景
 
@@ -36,6 +37,16 @@
 - 線上 `app.js` 版本為 `20261130-2341`，兩個 `fetch` 都是相對路徑。
 - `/static/data/tw_admin_divisions.json` 回 200；不帶 token 的 `POST /users/locations` 回 401，代表請求有進到應用的驗證流程。
 - 尚未在 LINE App 內實際完成一次設定。
+
+## Rich Menu（2026-12-01）
+
+- 原因：Rich Menu 的「設定地點」是 URI 動作，不經過後端，網址寫死在 `docs/rich_menu/rich_menu_config.json`（`https://api.kyomind.tw/static/liff/location/index.html`）並已上傳到 LINE。修正 `app.js` 與 postback 都不會影響它。
+- 修正：URI 改為 LIFF URL `https://liff.line.me/2007938807-GQzRrDoy`，由 LINE 導向後台的 LIFF Endpoint URL；日後換網域只需改後台，不必重建選單。
+- 套用：`make upload IMAGE=docs/rich_menu/rich_menu.png` 建立 `richmenu-9fecb5cb6bd44c84249eea2993ac97d0` 並設為預設。圖片與舊預設選單的 SHA-256 相同，版面不變。
+- 驗證：LINE API 回報的預設選單即為新 ID，6 個動作與設定檔一致；`https://liff.line.me/2007938807-GQzRrDoy` 回 200。
+- `make upload*` 原本會因 `ModuleNotFoundError: No module named 'app'` 失敗，已在 Makefile 補 `PYTHONPATH=.`。
+- `scripts/check_liff_health.sh` 的檢查網址也改為 `k8s.kyomind.tw`。
+- 未處理：舊選單 `richmenu-7dae5b21b98c6c67847aed1beadd10c6`（前一個預設）、`richmenu-892062fd07c9f2da12e5a3262ff842ae`、`richmenu-133053dd2e7375a8ab18ced0deb51708` 仍留在帳號中；若使用者有個別綁定的選單，不受預設切換影響。
 
 ## 限制
 

@@ -125,11 +125,11 @@ upload:
 		echo "使用方式：make upload IMAGE=path/to/rich_menu.png"; \
 		exit 1; \
 	fi
-	@uv run python scripts/rich_menu_manager.py create --image "$(IMAGE)" --set-default
+	@PYTHONPATH=. uv run python scripts/rich_menu_manager.py create --image "$(IMAGE)" --set-default
 
 upload-list:
 	@echo "📋 列出所有 Rich Menu..."
-	@uv run python scripts/rich_menu_manager.py list
+	@PYTHONPATH=. uv run python scripts/rich_menu_manager.py list
 
 upload-delete:
 	@echo "🗑️ 刪除 Rich Menu..."
@@ -138,7 +138,7 @@ upload-delete:
 		echo "使用方式：make upload-delete ID=rich_menu_id"; \
 		exit 1; \
 	fi
-	@uv run python scripts/rich_menu_manager.py delete --rich-menu-id "$(ID)"
+	@PYTHONPATH=. uv run python scripts/rich_menu_manager.py delete --rich-menu-id "$(ID)"
 
 # === Security Scanning ===
 security-bandit:
