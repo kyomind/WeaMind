@@ -10,7 +10,6 @@ KEEP_FILES=(
     "Architecture.md"
     "Example.md"
     "Todo.md"
-    "Tree.md"
 )
 
 # 檢查 docs 目錄是否存在

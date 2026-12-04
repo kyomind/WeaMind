@@ -1,40 +1,26 @@
 # WeaMind Coding Agent Instructions
 
 ## Project Overview
-WeaMind delivers fast and intuitive weather query services through LINE Bot. This repository contains the line-bot (FastAPI) module that serves as the main user interface.
+WeaMind delivers fast and intuitive weather query services through LINE Bot. This repository contains only the `line-bot` (FastAPI) service; weather ETL (`weamind-data`) and K8s deployment (`weamind-infra`) live in separate repositories.
 
-For architecture and directory structure, see `README.md` (developer highlights), `docs/Architecture.md`, and `docs/Tree.md`.
+## Coding Conventions
+- **API Router Functions**: Name the request body parameter `payload`.
+- **Docstrings**: When adding or editing Python docstrings, follow `.github/instructions/docstring-guidelines.instructions.md`.
 
-## Coding Standards
-1. **Type Safety**: Always use type hints
-2. **Documentation**: Every function needs a docstring (follow `.github/instructions/docstring-guidelines.instructions.md`)
-3. **Comments**: Add comments for important logic to explain design intent
-
-### Naming Conventions
-- **API Router Functions**: Request body parameter must be named `payload`
-- **Pytest Fixtures**:
-  - Helper functions: verb prefix (e.g., `create_user`)
-  - Objects/values: noun (e.g., `user`)
-- **Git Branches**: Use feature branches for new features and bug fixes, e.g. `feature/location-settings` (noun). Docs, README, and other non-code edits go directly on `main`.
-
-### Git Commit Messages
-- **Natural English**: Use clear, descriptive English sentences
-- **Examples**:
-  - "Update CHANGELOG for v0.1.3"
-  - "Enhance GitHub Actions release with full git history"
-  - "Add location settings feature"
+## Git Workflow
+- **Branches**: Use feature branches for new features and bug fixes (e.g., `feature/location-settings`). Docs, README, and other non-code edits go directly on `main`.
+- **Commit Messages**: Write clear, imperative English sentences in sentence case (e.g., `Add location settings feature`).
 
 ## References
-- Prompt Index: `.github/prompts/index.md` — start here to find task-specific prompts. After adding/removing a prompt or changing its `description:`, run `make update-prompt-index` and commit the index with the change.
-- Architecture: `docs/Architecture.md`
-- Directory structure: `docs/Tree.md`
-- Task tracking: GitHub Issues via `docs/agents/issue-tracker.md`; `docs/Todo.md` is historical context
-- PRD documents: `prd/` (internal only)
-- Makefile: `Makefile` (deployment workflows and project-specific shortcuts)
-- Tool Usage Guidelines: `.github/instructions/tool-usage.instructions.md` (read before running commands)
-- Docstring Guidelines: `.github/instructions/docstring-guidelines.instructions.md`
-- Testing Guidelines: `.github/instructions/testing-guidelines.instructions.md`
-- Release Workflow: `.github/prompts/release.prompt.md` (includes the required CHANGELOG approval gate)
+Load these only when relevant to the task:
+- **System boundaries (`line-bot` vs `weamind-data`)**: read `docs/Architecture.md`.
+- **Codebase module internals**: read `docs/Architecture-Code.md`.
+- **Writing or modifying tests and fixtures**: read `.github/instructions/testing-guidelines.instructions.md`.
+- **Finding a task-specific workflow prompt**: start at `.github/prompts/index.md`. After adding/removing a prompt or changing its `description:`, run `make update-prompt-index` and commit the updated index.
+- **Drafting CHANGELOG or releasing a version**: follow `.github/prompts/release.prompt.md` (includes the required CHANGELOG approval gate).
+- **Project shortcuts and scripts**: inspect `Makefile`.
+- **Product background (internal only)**: read `prd/` when product specs are needed.
+- **Historical task history**: `docs/Todo.md` is historical context only; active tracking uses GitHub Issues below.
 
 ## Scheduled Maintenance
 - `~/Code/agent-scheduler` runs the `weamind-maintenance-codex` job every Saturday 02:00 (Asia/Taipei). It executes `.github/prompts/github-maintenance.prompt.md` unattended in this repo and may merge PRs, push commits, and rerun workflows.
@@ -55,10 +41,12 @@ Use the five default triage labels. See `docs/agents/triage-labels.md`.
 Use a single-context layout: root `GLOSSARY.md` and `docs/adr/`. See `docs/agents/domain.md`.
 
 ## Core Development Commands
-**Important**: This project uses uv for package and virtual environment management. Always use `uv run` prefix for Python commands.
+Before running commands, follow `.github/instructions/tool-usage.instructions.md`.
 
-- Tests: `uv run pytest`
-- Coverage: `uv run pytest --cov=app --cov-report=xml --cov-report=html`
+**Important**: This project uses `uv` for package and virtual environment management. Always prefix Python commands with `uv run`.
+
+- Tests (includes terminal and `coverage.xml` coverage by default via `pyproject.toml`): `uv run pytest`
+- HTML coverage report (only when needed): `uv run pytest --cov-report=html`
 - Lint: `uv run ruff check .`
 - Format: `uv run ruff format .`
 - Type check: `uv run pyright .`

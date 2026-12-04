@@ -2,52 +2,34 @@
 applyTo: 'tests/**/*.py'
 ---
 
-# Test Execution Tool Usage Guidelines
+# Test Execution Guidelines
 
-## 🎯 Preferred Choice: VS Code Built-in Tools
-**Strongly recommended to prioritize** VS Code specialized testing tools:
-- `runTests` tool (best choice)
-- `test_failure` tool (get failure details)
-- `get_errors` tool (check file errors)
+Follow `.github/instructions/tool-usage.instructions.md` when running tests.
 
-## ⚠️ CLI Limitations
-Issues when using `run_in_terminal` to execute tests:
-- Output may be truncated, unable to see complete results
-- AI agents struggle to correctly determine test results
-- Cannot integrate with VS Code test explorer
+## Tool Selection
+- Use the tools available in the current agent runtime; do not assume VS Code-specific tools exist.
+- If the active runtime provides integrated test tools, you may use them; otherwise run tests via `uv run pytest`.
 
-## 📝 Recommended Usage
-```python
-# Execute specific test file
-runTests(files=["/path/to/test_file.py"])
+## Focused CLI Execution
+Keep output focused and verify the final exit status:
 
-# Execute specific test case
-runTests(files=["/path/to/test_file.py"], testNames=["test_function"])
-
-# Check failure details
-test_failure()
-```
-
-## 🔧 CLI Fallback Option
-When VS Code tools are unavailable:
 ```bash
-# Execute specific test with short output
+# Run a specific test file
 uv run pytest tests/specific_test.py --tb=short
+
+# Run a specific test function
+uv run pytest tests/specific_test.py -k test_function --tb=short
+
+# Run the full test suite (coverage XML and terminal summary are enabled in pyproject.toml)
+uv run pytest
 ```
 
-## 🛑 Critical Principle: Stop Ineffective Attempts
-**If CLI execution shows no results or output, STOP immediately!**
+## Handling Long Runs and Truncated Output
+- Allow sufficient time for test commands to finish and confirm the final exit status; partial output is not success.
+- If output is truncated, retrieve the saved output or narrow the pytest target instead of guessing results.
+- Treat existing `coverage.xml` or HTML reports as historical evidence until their freshness is verified.
 
-### What NOT to do:
-- ❌ Repeat the same CLI command
-- ❌ Try other CLI variations
-
-### What TO do:
-- ✅ Inform user that output may be truncated
-- ✅ Ask user to supplement via built-in tools
-- ✅ Request user confirmation to continue
-
-**Remember: Ineffective repeated attempts waste tokens!**
-
----
-**Core Principle: Prioritize VS Code built-in tools, CLI is fallback only.**
+## Avoid Ineffective Retries
+If a test command produces no actionable output or fails due to environment limits:
+- Do not repeat the same command blindly.
+- Report what was attempted, what failed or was truncated, and what checks could not run.

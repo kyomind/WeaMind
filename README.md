@@ -33,6 +33,7 @@ WeaMind 是一個智慧天氣 LINE Bot，透過簡單的操作或文字查詢，
   - [pytest 單元測試體系](#pytest-單元測試體系)
   - [現代化開發工具](#現代化開發工具)
   - [CI/CD Pipeline](#cicd-pipeline)
+- [專案結構](#專案結構)
 
 ## 使用說明
 
@@ -89,10 +90,10 @@ WeaMind 是一個智慧天氣 LINE Bot，透過簡單的操作或文字查詢，
 
 ### Domain-Driven Design 架構
 - **領域模組劃分**：`core`（基礎設施）、`user`（使用者管理）、`line`（LINE Bot）、`weather`（天氣服務）。
-- **分層架構實踐**：每個領域模組包含 `router.py`、`service.py`、`models.py` 實現三層分離。
+- **職責分層實踐**：依模組職責切分路由、業務服務與資料模型（如 `router.py`、`service.py`、`models.py` 與領域專用模組），維持清晰的邊界分離。
 
 ### pytest 單元測試體系
-- **95% 測試覆蓋率**：32+ 測試檔案涵蓋 core、line、weather、user 各模組。
+- **完整模組覆蓋**：測試結構對應 `app/`，涵蓋 `core`、`line`、`weather`、`user` 各模組（即時覆蓋率見頁首 Codecov 徽章）。
 - **獨立測試環境**：SQLite 記憶體資料庫 + fixtures，每個測試獨立運行不互相干擾。
 - **Codecov 監控**：每次 PR 自動檢查覆蓋率變化，防止新功能降低測試覆蓋率。
 
@@ -108,6 +109,21 @@ WeaMind 是一個智慧天氣 LINE Bot，透過簡單的操作或文字查詢，
 - **Image 建置與發布**：main 分支在 CI 成功後自動發布 `latest` image 到 [GHCR](https://github.com/kyomind/WeaMind/pkgs/container/weamind)（支援 amd64/arm64）；正式版則由 release workflow 發布語意化版本 tags，例如 `1.2.2`、`1.2`、`1`。
 - **三重安全掃描**：主 CI 流程 + CodeQL（程式碼安全掃描）+ SonarCloud（技術債與品質監控）。
 - **Release 驅動的 CD 流程**：遵循 [Semantic Versioning](https://semver.org/)，Git tag 會自動發布正式版 image，並對 [weamind-infra](https://github.com/kyomind/weamind-infra) 建立版本更新 PR，完成 app repo 在 CD 中應負責的交付流程。
+
+## 專案結構
+
+| 目錄 | 說明 |
+| --- | --- |
+| `app/` | FastAPI 應用程式（`core`、`line`、`user`、`weather`） |
+| `tests/` | 對應 `app/` 結構的 pytest 單元測試 |
+| `migrations/` | Alembic 資料庫遷移腳本 |
+| `static/` | LIFF 前端資源與台灣行政區靜態資料 |
+| `redis/` | 正式環境 Redis ACL 範本與說明 |
+| `scripts/` | 維運、發布與 Rich Menu 管理腳本 |
+| `docs/` | 系統架構、Rich Menu 設計與專案紀錄 |
+
+- **執行測試**：`uv run pytest`
+- **正式部署**：服務運行於 Kubernetes 叢集，部署與基礎設施設定請見 [weamind-infra](https://github.com/kyomind/weamind-infra)。
 
 ---
 

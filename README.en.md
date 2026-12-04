@@ -44,10 +44,10 @@
 
 ### Domain-Driven Design (DDD) Architecture
 - **Four domain modules**: `core` (infrastructure), `user`, `line` (LINE Bot), `weather` — each with a clear bounded context.
-- **Layered structure**: every module follows a `router → service → model` pattern, maintaining clean separation of concerns.
+- **Layered separation**: modules separate routing, service logic, and data models according to their responsibilities (e.g., `router.py`, `service.py`, `models.py`, and domain-specific helpers).
 
 ### Test Suite
-- **95% code coverage** across 32+ test files spanning all domain modules.
+- **Full module coverage**: mirrors `app/` across `core`, `line`, `weather`, and `user` (see the Codecov badge above for live coverage).
 - **Fully isolated tests**: each test gets a fresh in-memory SQLite database via pytest fixtures — no shared state.
 - **Codecov on every PR**: coverage diffs are reported automatically, catching regressions before merge.
 
@@ -63,3 +63,18 @@
 - **Image build and publishing**: after CI succeeds on `main`, the multi-arch `latest` image is published to [GHCR](https://github.com/kyomind/WeaMind/pkgs/container/weamind); release workflows publish semantic version tags such as `1.2.2`, `1.2`, and `1`.
 - **Triple security scanning**: main CI pipeline + CodeQL + SonarCloud.
 - **Release-driven CD flow**: follows [Semantic Versioning](https://semver.org/); release tags publish versioned images and automatically open a version update PR against [weamind-infra](https://github.com/kyomind/weamind-infra), completing the app repo's delivery responsibilities in CD.
+
+## Project Structure
+
+| Directory | Purpose |
+| --- | --- |
+| `app/` | FastAPI application (`core`, `line`, `user`, `weather`) |
+| `tests/` | pytest unit tests mirroring `app/` |
+| `migrations/` | Alembic database migration scripts |
+| `static/` | LIFF web assets and Taiwan administrative division data |
+| `redis/` | Production Redis ACL template and notes |
+| `scripts/` | Operational, release, and Rich Menu management scripts |
+| `docs/` | Architecture docs, Rich Menu specs, and project notes |
+
+- **Run tests**: `uv run pytest`
+- **Deployment**: Production runs on Kubernetes; see [weamind-infra](https://github.com/kyomind/weamind-infra) for cluster manifests and deployment configuration.

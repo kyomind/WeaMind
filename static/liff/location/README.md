@@ -19,7 +19,7 @@
 ### 本地開發
 ```bash
 # 啟動本地服務器
-make dev-run
+make dev-up
 ```
 
 ## 注意事項

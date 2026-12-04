@@ -23,13 +23,11 @@ This file serves as an index for WeaMind testing guidelines. The guidelines have
 ### 🏃 testing-execution.instructions.md
 - **Path**: `.github/instructions/testing-execution.instructions.md`
 - **Apply to**: `tests/**/*.py`
-- **Content**: Test execution tool usage guidelines, prioritize VS Code built-in tools over CLI
+- **Content**: Test execution and output-focusing guidelines aligned with `.github/instructions/tool-usage.instructions.md`
 - **Use cases**: When executing or debugging tests
 
 ## File Location Guide
-If you need to locate these instruction files:
-- Use `file_search` tool with pattern: `.github/instructions/testing-*.instructions.md`
-- Use `semantic_search` tool with query: "testing guidelines instructions"
+All testing instruction files live under `.github/instructions/testing-*.instructions.md`. Use dedicated file-reading tools or `rg` per `.github/instructions/tool-usage.instructions.md`.
 
 ## Core Testing Principles
 - Mirror `app/` directory structure in `tests/`
@@ -45,13 +43,11 @@ If you need to locate these instruction files:
 4. **Error Handling**: Exception scenarios
 
 ## Coverage Analysis Guidelines
-**Preferred approach** (follows CLI best practices):
-1. **Check existing reports first**: Read `coverage.xml` or `coverage_html_report/index.html`
-2. **Verify report freshness**: Check file timestamps before trusting existing reports
-3. **If reports are missing/outdated**: Consider asking user to generate fresh reports
-4. **For non-VS Code environments**: Use CLI with caution: `uv run pytest --cov=app --cov-report=html --tb=short`
-
-**Note**: CLI coverage generation may produce verbose output that could be truncated.
+Follow `.github/instructions/tool-usage.instructions.md` when inspecting or generating coverage:
+1. **Treat existing reports as historical evidence**: Do not trust `coverage.xml` or `coverage_html_report/index.html` until freshness is verified.
+2. **Default coverage via pytest**: `uv run pytest` already emits terminal missing lines and `coverage.xml` via `pyproject.toml`.
+3. **HTML coverage (only when needed)**: Run `uv run pytest --cov-report=html --tb=short` (or scope to specific test paths to keep output focused).
+4. **Confirm full results**: Check the final exit status; if output is truncated, retrieve the saved output or narrow the test target before drawing conclusions.
 
 ---
 
