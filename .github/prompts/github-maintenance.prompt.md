@@ -88,7 +88,7 @@ gh pr update-branch <pr-number> --repo kyomind/WeaMind --rebase
 Merge only low-risk PRs with current passing checks:
 
 ```bash
-gh pr merge <pr-number> --repo kyomind/WeaMind --squash --delete-branch
+gh pr merge <pr-number> --repo kyomind/WeaMind --merge --delete-branch
 ```
 
 ### GitHub Actions
