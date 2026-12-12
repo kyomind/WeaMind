@@ -8,6 +8,8 @@ WeaMind delivers fast and intuitive weather query services through LINE Bot. Thi
 - **Docstrings**: When adding or editing Python docstrings, follow `.github/instructions/docstring-guidelines.instructions.md`.
 
 ## Git Workflow
+
+- **Branch protection**: Keep direct pushes to main available. Do not propose or enable mandatory PRs or required status checks unless Kyo explicitly reopens [the branch protection decision](references/FIX-2026-12-13-main-branch-rules.md).
 - **Branches**: Use feature branches for new features and bug fixes (e.g., `feature/location-settings`). Docs, README, and other non-code edits go directly on `main`.
 - **Commit Messages**: Write clear, imperative English sentences in sentence case (e.g., `Add location settings feature`).
 
