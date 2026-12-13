@@ -9,6 +9,70 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
+# Real network access is denied by default; tests inject fakes instead. An audit hook
+# sees every DNS lookup and socket connect, whichever client library makes it.
+# Loopback and Unix-socket traffic stay allowed. Installed before the app is imported.
+_violations: list[str] = []
+
+
+def _text(value: object) -> str:
+    return os.fsdecode(value) if isinstance(value, str | bytes | os.PathLike) else str(value)
+
+
+def _is_local(host: object) -> bool:
+    name = _text(host).partition("%")[0]
+    try:
+        return name == "localhost" or ipaddress.ip_address(name).is_loopback
+    except ValueError:
+        return False
+
+
+def _is_dns_lookup(host: object) -> bool:
+    if host is None or _is_local(host):
+        return False
+    try:
+        ipaddress.ip_address(_text(host).partition("%")[0])
+    except ValueError:
+        return True
+    return False
+
+
+def _guard(event: str, args: tuple[object, ...]) -> None:
+    if event == "socket.connect":
+        address = args[1]
+        if not isinstance(address, tuple) or _is_local(address[0]):
+            return  # Unix socket path or loopback
+        message = f"Real network access blocked: {address!r}; inject a fake"
+    elif event in ("socket.getaddrinfo", "socket.gethostbyname") and _is_dns_lookup(args[0]):
+        message = f"Real DNS lookup blocked: {args[0]!r}; inject a fake resolver"
+    else:
+        return
+    _violations.append(message)
+    raise RuntimeError(message)
+
+
+sys.addaudithook(_guard)
+
+
+@pytest.fixture(autouse=True)
+def block_real_side_effects() -> Iterator[None]:
+    """
+    Fail a test that reached a real boundary, even if the code swallowed the error.
+
+    Violations recorded earlier (imports, collection, wider-scoped fixtures) fail the
+    next test instead of being discarded.
+    """
+    earlier = _violations[:]
+    _violations.clear()
+    if earlier:
+        pytest.fail("Before this test:\n" + "\n".join(earlier))
+    yield
+    found = _violations[:]
+    _violations.clear()
+    if found:
+        pytest.fail("\n".join(found))
+
+
 # Test environment setup
 os.environ["DATABASE_URL"] = "sqlite+pysqlite:///:memory:"
 os.environ["LINE_CHANNEL_SECRET"] = "TEST_SECRET"
@@ -34,39 +98,3 @@ _client = TestClient(app)
 def client() -> TestClient:
     """Provide a FastAPI test client."""
     return _client
-
-
-# Real network access is denied by default; tests inject fakes instead. An audit hook
-# sees every Python socket connect, whichever client library opens it. Loopback and
-# Unix-socket connections stay allowed.
-_violations: list[str] = []
-
-
-def _is_local(address: object) -> bool:
-    if not isinstance(address, tuple):
-        return True  # Unix socket path
-    host = str(address[0]).partition("%")[0]
-    try:
-        return host == "localhost" or ipaddress.ip_address(host).is_loopback
-    except ValueError:
-        return False
-
-
-def _guard(event: str, args: tuple[object, ...]) -> None:
-    if event != "socket.connect" or _is_local(args[1]):
-        return
-    message = f"Real network access blocked: {args[1]!r}; inject a fake"
-    _violations.append(message)
-    raise RuntimeError(message)
-
-
-sys.addaudithook(_guard)
-
-
-@pytest.fixture(autouse=True)
-def block_real_side_effects() -> Iterator[None]:
-    """Fail a test that reached a real boundary, even if the code swallowed the error."""
-    _violations.clear()
-    yield
-    if _violations:
-        pytest.fail("\n".join(_violations))
