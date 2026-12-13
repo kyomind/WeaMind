@@ -1,7 +1,9 @@
 """Global test configuration and fixtures for WeaMind test suite."""
 
+import ipaddress
 import os
 import sys
+from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
@@ -32,3 +34,39 @@ _client = TestClient(app)
 def client() -> TestClient:
     """Provide a FastAPI test client."""
     return _client
+
+
+# Real network access is denied by default; tests inject fakes instead. An audit hook
+# sees every Python socket connect, whichever client library opens it. Loopback and
+# Unix-socket connections stay allowed.
+_violations: list[str] = []
+
+
+def _is_local(address: object) -> bool:
+    if not isinstance(address, tuple):
+        return True  # Unix socket path
+    host = str(address[0]).partition("%")[0]
+    try:
+        return host == "localhost" or ipaddress.ip_address(host).is_loopback
+    except ValueError:
+        return False
+
+
+def _guard(event: str, args: tuple[object, ...]) -> None:
+    if event != "socket.connect" or _is_local(args[1]):
+        return
+    message = f"Real network access blocked: {args[1]!r}; inject a fake"
+    _violations.append(message)
+    raise RuntimeError(message)
+
+
+sys.addaudithook(_guard)
+
+
+@pytest.fixture(autouse=True)
+def block_real_side_effects() -> Iterator[None]:
+    """Fail a test that reached a real boundary, even if the code swallowed the error."""
+    _violations.clear()
+    yield
+    if _violations:
+        pytest.fail("\n".join(_violations))
