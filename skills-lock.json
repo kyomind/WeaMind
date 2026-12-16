@@ -50,8 +50,8 @@
       "sourceType": "github"
     },
     "setup-matt-pocock-skills": {
-      "commit": "dc4eb4d7e5e8c7a6720fb10d7823984ad11b49bf",
-      "computedHash": "51a3ffdded8e68675ab49ea3d14079b73d1d9f7c0a3ba553d290d3ca05e8d415",
+      "commit": "0cf239c83ccd814b53e8d526dd7bef0e9a49aca3",
+      "computedHash": "aaebb918fccc4e490ccae386dfd35e9eb6064b803ca49143b03f8117dc657244",
       "skillPath": "skills/engineering/setup-matt-pocock-skills/SKILL.md",
       "source": "mattpocock/skills",
       "sourceType": "github"
