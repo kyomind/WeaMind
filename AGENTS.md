@@ -23,7 +23,10 @@ Load these only when relevant to the task:
 - **Drafting CHANGELOG or releasing a version**: follow `.github/prompts/release.prompt.md` (includes the required CHANGELOG approval gate).
 - **Project shortcuts and scripts**: inspect `Makefile`.
 - **Product background (internal only)**: consult the local `prd/` directory when available.
-- **Issues, PR triage and specs**: follow `docs/agents/issue-tracker.md` for `kyomind/WeaMind` GitHub Issues. Use the five default triage labels in `docs/agents/triage-labels.md`. `docs/Todo.md` is historical only.
+
+## Agent skills
+- **Issues, PR triage and specs**: follow `docs/agents/issue-tracker.md` for `kyomind/WeaMind` GitHub Issues. `docs/Todo.md` is historical only.
+- **Triage labels**: use the five default triage labels in `docs/agents/triage-labels.md`.
 - **Before exploring a domain**: follow `docs/agents/domain.md` for the single-context glossary (`GLOSSARY.md`) and relevant decisions (`docs/adr/`).
 
 ## Scheduled Maintenance
