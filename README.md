@@ -112,6 +112,8 @@ WeaMind 是一個智慧天氣 LINE Bot，透過簡單的操作或文字查詢，
 
 ## 專案結構
 
+這個 repo 負責 LINE Bot。想了解它如何讀取獨立 ETL 服務寫入的天氣資料，請看[系統架構](docs/Architecture.md)。追查請求流程時，可從 [FastAPI 入口與路由註冊](app/main.py) 開始，再對照[模組分工](docs/Architecture-Code.md)。AI 協作規則見 [AGENTS.md](AGENTS.md)。
+
 | 目錄 | 說明 |
 | --- | --- |
 | `app/` | FastAPI 應用程式（`core`、`line`、`user`、`weather`） |

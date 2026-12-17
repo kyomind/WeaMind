@@ -1,7 +1,8 @@
 # WeaMind Coding Agent Instructions
 
-## Project Overview
-WeaMind delivers fast and intuitive weather query services through LINE Bot. This repository contains only the `line-bot` (FastAPI) service; weather ETL (`weamind-data`) and K8s deployment (`weamind-infra`) live in separate repositories.
+This repo owns the FastAPI `line-bot` service. Weather ETL (called `weamind-data` in the architecture docs) and Kubernetes deployment (`weamind-infra`) live in separate repositories.
+
+Before running commands, follow `.github/instructions/tool-usage.instructions.md`. Use `uv` for packages and virtual environments; prefix all Python commands with `uv run`.
 
 ## Coding Conventions
 - **API Router Functions**: Name the request body parameter `payload`.
@@ -15,39 +16,23 @@ WeaMind delivers fast and intuitive weather query services through LINE Bot. Thi
 
 ## References
 Load these only when relevant to the task:
-- **System boundaries (`line-bot` vs `weamind-data`)**: read `docs/Architecture.md`.
+- **Bot and ETL responsibilities**: read `docs/Architecture.md`.
 - **Codebase module internals**: read `docs/Architecture-Code.md`.
 - **Writing or modifying tests and fixtures**: read `.github/instructions/testing-guidelines.instructions.md`.
 - **Finding a task-specific workflow prompt**: start at `.github/prompts/index.md`. After adding/removing a prompt or changing its `description:`, run `make update-prompt-index` and commit the updated index.
 - **Drafting CHANGELOG or releasing a version**: follow `.github/prompts/release.prompt.md` (includes the required CHANGELOG approval gate).
 - **Project shortcuts and scripts**: inspect `Makefile`.
-- **Product background (internal only)**: read `prd/` when product specs are needed.
-- **Historical task history**: `docs/Todo.md` is historical context only; active tracking uses GitHub Issues below.
+- **Product background (internal only)**: consult the local `prd/` directory when available.
+- **Issues, PR triage and specs**: follow `docs/agents/issue-tracker.md` for `kyomind/WeaMind` GitHub Issues. Use the five default triage labels in `docs/agents/triage-labels.md`. `docs/Todo.md` is historical only.
+- **Before exploring a domain**: follow `docs/agents/domain.md` for the single-context glossary (`GLOSSARY.md`) and relevant decisions (`docs/adr/`).
 
 ## Scheduled Maintenance
 - `~/Code/agent-scheduler` runs the `weamind-maintenance-codex` job every Saturday 02:00 (Asia/Taipei). It executes `.github/prompts/github-maintenance.prompt.md` unattended in this repo and may merge PRs, push commits, and rerun workflows.
 - Before moving, renaming, or restructuring `github-maintenance.prompt.md`, check that the job still works; the job lives in another repository, so confirm with the user before changing it.
 
-## Agent skills
-
-### Issue tracker
-
-Issues and specs live in GitHub Issues for `kyomind/WeaMind`. See `docs/agents/issue-tracker.md`.
-
-### Triage labels
-
-Use the five default triage labels. See `docs/agents/triage-labels.md`.
-
-### Domain docs
-
-Use a single-context layout: root `GLOSSARY.md` and `docs/adr/`. See `docs/agents/domain.md`.
-
 ## Core Development Commands
-Before running commands, follow `.github/instructions/tool-usage.instructions.md`.
 
-**Important**: This project uses `uv` for package and virtual environment management. Always prefix Python commands with `uv run`.
-
-- Tests (includes terminal and `coverage.xml` coverage by default via `pyproject.toml`): `uv run pytest`
+- Tests: follow `.github/instructions/testing-execution.instructions.md`. `uv run pytest` reports coverage in the terminal and `coverage.xml` by default via `pyproject.toml`.
 - HTML coverage report (only when needed): `uv run pytest --cov-report=html`
 - Lint: `uv run ruff check .`
 - Format: `uv run ruff format .`
