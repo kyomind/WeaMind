@@ -66,8 +66,9 @@ class WeatherService:
             Up to 8 Weather objects ordered by start_time for every requested ID. The list is
             empty when a location has no fresh data.
         """
-        # Use explicit UTC time to ensure consistency with stored data
-        utc_now = datetime.now(UTC)
+        # The columns hold UTC without a time zone. PostgreSQL would read them in the time zone of
+        # the connection if they were compared with an aware datetime.
+        utc_now = datetime.now(UTC).replace(tzinfo=None)
         freshness_threshold = utc_now - timedelta(hours=6.5)
 
         # Each location has its own latest batch, because the ETL updates them separately

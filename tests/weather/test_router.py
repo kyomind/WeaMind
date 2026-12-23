@@ -8,6 +8,8 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import event
 from sqlalchemy.exc import OperationalError
+from sqlalchemy.orm import ORMExecuteState, Session
+from sqlalchemy.sql.expression import ClauseElement
 
 from app.core.database import engine
 from app.main import app
@@ -178,6 +180,50 @@ class TestGetForecasts:
             "臺北市信義區": [("較早的最新批次", index) for index in range(8)],
             "臺北市中正區": [],
         }
+
+    def test_get_forecasts_ignores_older_batch(
+        self,
+        client: TestClient,
+        create_location: Callable[..., Location],
+        create_weather: Callable[..., Weather],
+    ) -> None:
+        """Return no forecast when the latest batch has ended, even if an older one has not."""
+        now = datetime.now(UTC)
+        location = create_location("daan", "臺北市", "大安區", "臺北市大安區")
+        for age_hours, end_time in [(5, now + timedelta(hours=2)), (1, now - timedelta(minutes=1))]:
+            create_weather(
+                location.id,
+                start_time=end_time - timedelta(hours=3),
+                end_time=end_time,
+                fetched_at=now - timedelta(hours=age_hours),
+            )
+
+        response = client.get(FORECASTS_URL, params={"location": "臺北市大安區"})
+
+        assert response.status_code == 200
+        assert response.json()["locations"][0]["forecast"] == []
+
+    def test_get_forecasts_compares_naive_utc(
+        self, client: TestClient, create_location: Callable[..., Location]
+    ) -> None:
+        """Send times without a time zone, which SQLite ignores but PostgreSQL converts."""
+        create_location("daan", "臺北市", "大安區", "臺北市大安區")
+        times: list[datetime] = []
+
+        def _collect_times(state: ORMExecuteState) -> None:
+            assert isinstance(state.statement, ClauseElement)
+            values = (state.statement.compile().params or {}).values()
+            times.extend(value for value in values if isinstance(value, datetime))
+
+        event.listen(Session, "do_orm_execute", _collect_times)
+        try:
+            response = client.get(FORECASTS_URL, params={"location": "臺北市大安區"})
+        finally:
+            event.remove(Session, "do_orm_execute", _collect_times)
+
+        assert response.status_code == 200
+        assert len(times) == 2
+        assert all(time.tzinfo is None for time in times)
 
     def test_get_forecasts_null_fields(
         self,
