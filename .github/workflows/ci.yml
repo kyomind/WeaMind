@@ -28,10 +28,10 @@ jobs:
         run: apt-get update && apt-get install -y git curl gnupg libatomic1 nodejs
 
       - name: Lint (ruff)
-        run: uv run ruff check . --fix
+        run: uv run ruff check .
 
       - name: Format (ruff format)
-        run: uv run ruff format .
+        run: uv run ruff format --check .
 
       - name: Type check (pyright)
         run: uv run pyright

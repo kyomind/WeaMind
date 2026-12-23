@@ -17,9 +17,9 @@ Key features:
 import logging
 from typing import TYPE_CHECKING
 
-import redis
 from redis.exceptions import ConnectionError, RedisError
 
+import redis
 from app.core.config import settings
 
 if TYPE_CHECKING:
