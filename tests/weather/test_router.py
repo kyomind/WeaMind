@@ -138,8 +138,8 @@ class TestGetForecasts:
     def test_get_forecasts_latest_batch_per_location(
         self,
         client: TestClient,
+        session: Session,
         create_location: Callable[..., Location],
-        create_weather: Callable[..., Weather],
     ) -> None:
         """Pick each Location's own latest batch, drop ended periods, sort, and cap at 8."""
         now = datetime.now(UTC)
@@ -147,23 +147,34 @@ class TestGetForecasts:
         second = create_location("second", "臺北市", "信義區", "臺北市信義區")
         stale = create_location("stale", "臺北市", "中正區", "臺北市中正區")
 
-        def _create_batch(location_id: int, condition: str, age_hours: float) -> None:
+        def _build_batch(location_id: int, condition: str, age_hours: float) -> list[Weather]:
             # Period -1 has already ended; inserting backwards proves that the API sorts
-            for index in range(9, -2, -1):
-                start_time = now + timedelta(hours=3 * index - 1)
-                create_weather(
-                    location_id,
-                    start_time=start_time,
-                    end_time=start_time + timedelta(hours=3),
-                    fetched_at=now - timedelta(hours=age_hours),
+            fetched_at = now - timedelta(hours=age_hours)
+            return [
+                Weather(
+                    location_id=location_id,
+                    start_time=now + timedelta(hours=3 * index - 1),
+                    end_time=now + timedelta(hours=3 * index + 2),
+                    fetched_at=fetched_at,
                     weather_condition=condition,
+                    weather_emoji="⛅",
+                    precipitation_probability=20,
+                    min_temperature=25,
                     max_temperature=index,
+                    raw_description="Test weather data",
                 )
+                for index in range(9, -2, -1)
+            ]
 
-        _create_batch(first.id, "舊批次", age_hours=5)
-        _create_batch(first.id, "新批次", age_hours=1)
-        _create_batch(second.id, "較早的最新批次", age_hours=6.4)
-        _create_batch(stale.id, "過期批次", age_hours=6.6)
+        session.add_all(
+            [
+                *_build_batch(first.id, "舊批次", age_hours=5),
+                *_build_batch(first.id, "新批次", age_hours=1),
+                *_build_batch(second.id, "較早的最新批次", age_hours=6.4),
+                *_build_batch(stale.id, "過期批次", age_hours=6.6),
+            ]
+        )
+        session.commit()
 
         response = client.get(FORECASTS_URL, params={"county": "臺北市"})
 
@@ -262,14 +273,39 @@ class TestGetForecasts:
     def test_get_forecasts_county_uses_two_read_queries(
         self,
         client: TestClient,
-        create_location: Callable[..., Location],
-        create_weather: Callable[..., Weather],
+        session: Session,
     ) -> None:
         """Read a large county with one Location and one forecast query, and write nothing."""
         now = datetime.now(UTC)
-        for index in range(38):
-            location = create_location(f"k-{index}", "高雄市", f"{index}區", f"高雄市{index}區")
-            create_weather(location.id, start_time=now, end_time=now + timedelta(hours=3))
+        locations_to_add = [
+            Location(
+                geocode=f"k-{index}",
+                county="高雄市",
+                district=f"{index}區",
+                full_name=f"高雄市{index}區",
+            )
+            for index in range(38)
+        ]
+        session.add_all(locations_to_add)
+        session.flush()
+        session.add_all(
+            [
+                Weather(
+                    location_id=location.id,
+                    start_time=now,
+                    end_time=now + timedelta(hours=3),
+                    fetched_at=now,
+                    weather_condition="晴時多雲",
+                    weather_emoji="⛅",
+                    precipitation_probability=20,
+                    min_temperature=25,
+                    max_temperature=28,
+                    raw_description="Test weather data",
+                )
+                for location in locations_to_add
+            ]
+        )
+        session.commit()
         statements: list[str] = []
 
         with _watch_statements(statements.append):

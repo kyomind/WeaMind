@@ -45,8 +45,8 @@ All testing instruction files live under `.github/instructions/testing-*.instruc
 ## Coverage Analysis Guidelines
 Follow `.github/instructions/tool-usage.instructions.md` when inspecting or generating coverage:
 1. **Treat existing reports as historical evidence**: Do not trust `coverage.xml` or `coverage_html_report/index.html` until freshness is verified.
-2. **Default coverage via pytest**: `uv run pytest` already emits terminal missing lines and `coverage.xml` via `pyproject.toml`.
-3. **HTML coverage (only when needed)**: Run `uv run pytest --cov-report=html --tb=short` (or scope to specific test paths to keep output focused).
+2. **Coverage via pytest**: `uv run pytest` runs without coverage by default for fast local feedback; run `make test-cov` or `uv run pytest --cov=app --cov-report=xml --cov-report=term-missing` when coverage reports are needed (CI passes these flags explicitly).
+3. **HTML coverage (only when needed)**: Run `uv run pytest --cov=app --cov-report=html --tb=short` (or scope to specific test paths to keep output focused).
 4. **Confirm full results**: Check the final exit status; if output is truncated, retrieve the saved output or narrow the test target before drawing conclusions.
 
 ---

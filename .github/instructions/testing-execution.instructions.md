@@ -20,8 +20,11 @@ uv run pytest tests/specific_test.py --tb=short
 # Run a specific test function
 uv run pytest tests/specific_test.py -k test_function --tb=short
 
-# Run the full test suite (coverage XML and terminal summary are enabled in pyproject.toml)
+# Run the full test suite (fast default without coverage)
 uv run pytest
+
+# Run the full test suite with coverage (same flags as CI)
+uv run pytest --cov=app --cov-report=xml --cov-report=term-missing
 ```
 
 ## Handling Long Runs and Truncated Output

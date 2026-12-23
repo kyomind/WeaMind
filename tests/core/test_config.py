@@ -161,9 +161,9 @@ class TestBaseDir:
     """Test BASE_DIR constant."""
 
     def test_base_dir_is_correct(self) -> None:
-        """Test BASE_DIR points to the correct directory."""
-        # BASE_DIR should be the parent of parent of parent of this file
-        # config.py is in app/core/, so BASE_DIR should be 3 levels up
+        """Test BASE_DIR points to the repository root directory."""
+        # BASE_DIR should be the parent of parent of parent of config.py
         assert isinstance(BASE_DIR, Path)
         assert BASE_DIR.is_absolute()
-        assert BASE_DIR.name == "WeaMind"
+        assert (BASE_DIR / "pyproject.toml").is_file()
+        assert (BASE_DIR / "app" / "core" / "config.py").is_file()

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import time
+from functools import lru_cache
 from typing import Any
 
 import httpx
@@ -22,6 +23,67 @@ try:  # pragma: no cover - environment dependent
         raise ImportError
 except Exception:  # noqa: BLE001
     pytest.skip("cryptography not installed", allow_module_level=True)
+
+
+# Non-secret deterministic 2048-bit RSA test key components to avoid repeated
+# prime generation during unit tests.
+_TEST_RSA_E = 65537
+_TEST_RSA_P = (
+    (
+        0xE31E502A1118E12B4949A415E6B3CBC40A12DF56C5D34FAC7C371B339842474C89D12C3015A4D0BC829CC2DD2F436DDD
+        << 640
+    )
+    | (
+        0x39EDDE6B8756B27936FEAE8383E298F4F86C30CAF1DA4BE84530E7365E2FDF24DD3A46D2819C9F773251C6CC1D2C49B4
+        << 256
+    )
+    | 0xDC3A5411ECD90B4CF4E889F4B554D6FFE7FEB57FB1BA405C4422C0D116D65DED
+)
+_TEST_RSA_Q = (
+    (
+        0xC74ACF792A034A405AA5BA49818DC00D0B771ED6C3EAC0516B5235A6CA37E968F07F0256866CE9C5BFAFF584D2A2BEC2
+        << 640
+    )
+    | (
+        0x08262D5D31B230EAD3DB418AB354ADA44C7F9C6488677371E290619EA3D380F08F2A75333216237E03B61586033A8CF3
+        << 256
+    )
+    | 0x711C72CB3C95D5E354BCB7427FAA660941E6DAA1D4C05D6176740C2220FC9579
+)
+_TEST_RSA_N = _TEST_RSA_P * _TEST_RSA_Q
+_TEST_RSA_D = pow(_TEST_RSA_E, -1, (_TEST_RSA_P - 1) * (_TEST_RSA_Q - 1))
+_TEST_RSA_DMP1 = _TEST_RSA_D % (_TEST_RSA_P - 1)
+_TEST_RSA_DMQ1 = _TEST_RSA_D % (_TEST_RSA_Q - 1)
+_TEST_RSA_IQMP = pow(_TEST_RSA_Q, -1, _TEST_RSA_P)
+
+
+@lru_cache(maxsize=1)
+def _rsa_keypair() -> tuple[Any, dict[str, Any]]:
+    """Build and cache the deterministic 2048-bit RSA test keypair + JWK dict."""
+    from cryptography.hazmat.primitives.asymmetric import rsa  # type: ignore[import-not-found]
+
+    priv_key = rsa.RSAPrivateNumbers(
+        p=_TEST_RSA_P,
+        q=_TEST_RSA_Q,
+        d=_TEST_RSA_D,
+        dmp1=_TEST_RSA_DMP1,
+        dmq1=_TEST_RSA_DMQ1,
+        iqmp=_TEST_RSA_IQMP,
+        public_numbers=rsa.RSAPublicNumbers(e=_TEST_RSA_E, n=_TEST_RSA_N),
+    ).private_key(unsafe_skip_rsa_key_validation=True)
+    jwk_dict = json.loads(jwt_algorithms.RSAAlgorithm.to_jwk(priv_key.public_key()))
+    return priv_key, jwk_dict
+
+
+@lru_cache(maxsize=2)
+def _ec_keypair(slot: int = 0) -> tuple[Any, dict[str, Any]]:
+    """Generate and cache an EC P-256 keypair + JWK dict for the test module."""
+    from cryptography.hazmat.primitives.asymmetric import ec  # type: ignore[import-not-found]
+
+    _ = slot
+    priv_key = ec.generate_private_key(ec.SECP256R1())
+    jwk_dict = json.loads(jwt_algorithms.ECAlgorithm.to_jwk(priv_key.public_key()))
+    return priv_key, jwk_dict
 
 
 def _reset_jwks_cache() -> None:
@@ -57,23 +119,11 @@ def test_id_token_signature_success(alg: str) -> None:
     now = int(time.time())
     kid = "kid-1"
     if alg == "RS256":
-        from cryptography.hazmat.primitives.asymmetric import rsa  # type: ignore[import-not-found]
-
-        priv_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
-        pub_key = priv_key.public_key()
-        jwk_dict = json.loads(jwt_algorithms.RSAAlgorithm.to_jwk(pub_key))
-        jwk_dict.update({"kid": kid})
-        _install_jwks({kid: jwk_dict})
-        signing_key = priv_key
+        signing_key, base_jwk = _rsa_keypair()
     else:
-        from cryptography.hazmat.primitives.asymmetric import ec  # type: ignore[import-not-found]
-
-        priv_key = ec.generate_private_key(ec.SECP256R1())
-        pub_key = priv_key.public_key()
-        jwk_dict = json.loads(jwt_algorithms.ECAlgorithm.to_jwk(pub_key))
-        jwk_dict.update({"kid": kid})
-        _install_jwks({kid: jwk_dict})
-        signing_key = priv_key
+        signing_key, base_jwk = _ec_keypair(0)
+    jwk_dict = {**base_jwk, "kid": kid}
+    _install_jwks({kid: jwk_dict})
 
     header = {"alg": alg, "typ": "JWT", "kid": kid}
     payload = {
@@ -95,14 +145,9 @@ def test_id_token_audience_mismatch() -> None:
     _set_sig_verify(True)
     _set_channel_id("expected-aud")
 
-    from cryptography.hazmat.primitives.asymmetric import rsa  # type: ignore[import-not-found]
-
-    priv_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
-    pub_key = priv_key.public_key()
+    priv_key, base_jwk = _rsa_keypair()
     kid = "kid-aud"
-    jwk_dict = json.loads(jwt_algorithms.RSAAlgorithm.to_jwk(pub_key))
-    jwk_dict["kid"] = kid
-    _install_jwks({kid: jwk_dict})
+    _install_jwks({kid: {**base_jwk, "kid": kid}})
 
     token = jwt.encode(
         {
@@ -125,9 +170,7 @@ def test_id_token_missing_kid() -> None:
     _reset_jwks_cache()
     _set_sig_verify(True)
     _set_channel_id("123")
-    from cryptography.hazmat.primitives.asymmetric import rsa  # type: ignore[import-not-found]
-
-    priv_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    priv_key, _ = _rsa_keypair()
     token = jwt.encode(
         {
             "iss": "https://access.line.me",
@@ -150,17 +193,12 @@ def test_id_token_invalid_signature() -> None:
     _set_sig_verify(True)
     _set_channel_id("chan-1")
 
-    from cryptography.hazmat.primitives.asymmetric import rsa  # type: ignore[import-not-found]
-
     # Key A is installed to JWKS; token is signed by Key B
-    priv_key_a = rsa.generate_private_key(public_exponent=65537, key_size=2048)
-    pub_key_a = priv_key_a.public_key()
+    _, base_jwk_a = _ec_keypair(0)
     kid = "kid-x"
-    jwk_dict = json.loads(jwt_algorithms.RSAAlgorithm.to_jwk(pub_key_a))
-    jwk_dict["kid"] = kid
-    _install_jwks({kid: jwk_dict})
+    _install_jwks({kid: {**base_jwk_a, "kid": kid}})
 
-    priv_key_b = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    priv_key_b, _ = _ec_keypair(1)
 
     token = jwt.encode(
         {
@@ -170,7 +208,7 @@ def test_id_token_invalid_signature() -> None:
             "aud": "chan-1",
         },
         key=priv_key_b,
-        algorithm="RS256",
+        algorithm="ES256",
         headers={"kid": kid},
     )
 
@@ -185,14 +223,9 @@ def test_id_token_expired_signature() -> None:
     _set_sig_verify(True)
     _set_channel_id("chan-exp")
 
-    from cryptography.hazmat.primitives.asymmetric import rsa  # type: ignore[import-not-found]
-
-    priv_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
-    pub_key = priv_key.public_key()
+    priv_key, base_jwk = _rsa_keypair()
     kid = "kid-exp"
-    jwk_dict = json.loads(jwt_algorithms.RSAAlgorithm.to_jwk(pub_key))
-    jwk_dict["kid"] = kid
-    _install_jwks({kid: jwk_dict})
+    _install_jwks({kid: {**base_jwk, "kid": kid}})
 
     token = jwt.encode(
         {
@@ -217,14 +250,9 @@ def test_id_token_invalid_issuer_signature() -> None:
     _set_sig_verify(True)
     _set_channel_id("chan-iss")
 
-    from cryptography.hazmat.primitives.asymmetric import rsa  # type: ignore[import-not-found]
-
-    priv_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
-    pub_key = priv_key.public_key()
+    priv_key, base_jwk = _rsa_keypair()
     kid = "kid-iss"
-    jwk_dict = json.loads(jwt_algorithms.RSAAlgorithm.to_jwk(pub_key))
-    jwk_dict["kid"] = kid
-    _install_jwks({kid: jwk_dict})
+    _install_jwks({kid: {**base_jwk, "kid": kid}})
 
     token = jwt.encode(
         {
@@ -249,13 +277,9 @@ def test_unknown_kid_refresh_still_unknown(monkeypatch: pytest.MonkeyPatch) -> N
     _set_sig_verify(True)
     _set_channel_id("chan-2")
 
-    from cryptography.hazmat.primitives.asymmetric import rsa  # type: ignore[import-not-found]
-
     # Install JWKS with kid-a
-    priv_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
-    pub_key = priv_key.public_key()
-    jwk_a = json.loads(jwt_algorithms.RSAAlgorithm.to_jwk(pub_key))
-    jwk_a["kid"] = "kid-a"
+    priv_key, base_jwk = _rsa_keypair()
+    jwk_a = {**base_jwk, "kid": "kid-a"}
     _install_jwks({"kid-a": jwk_a})
 
     # Token uses kid-b which isn't present
@@ -288,12 +312,8 @@ def test_refresh_network_error_uses_stale_then_unknown_kid(monkeypatch: pytest.M
     _set_sig_verify(True)
     _set_channel_id("chan-3")
 
-    from cryptography.hazmat.primitives.asymmetric import rsa  # type: ignore[import-not-found]
-
-    priv_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
-    pub_key = priv_key.public_key()
-    jwk_a = json.loads(jwt_algorithms.RSAAlgorithm.to_jwk(pub_key))
-    jwk_a["kid"] = "kid-a"
+    priv_key, base_jwk = _rsa_keypair()
+    jwk_a = {**base_jwk, "kid": "kid-a"}
     _install_jwks({"kid-a": jwk_a})
 
     token = jwt.encode(
@@ -324,12 +344,8 @@ def test_invalid_jwks_raises_503(monkeypatch: pytest.MonkeyPatch) -> None:
     _set_sig_verify(True)
     _set_channel_id("chan-4")
 
-    from cryptography.hazmat.primitives.asymmetric import rsa  # type: ignore[import-not-found]
-
-    priv_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
-    pub_key = priv_key.public_key()
-    jwk_a = json.loads(jwt_algorithms.RSAAlgorithm.to_jwk(pub_key))
-    jwk_a["kid"] = "kid-a"
+    priv_key, base_jwk = _rsa_keypair()
+    jwk_a = {**base_jwk, "kid": "kid-a"}
     _install_jwks({"kid-a": jwk_a})
 
     token = jwt.encode(

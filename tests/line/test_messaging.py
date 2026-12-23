@@ -326,11 +326,15 @@ def test_messaging_sdk_symbols_are_isolated_to_adapter_boundary() -> None:
     violations: list[str] = []
 
     source_roots = (Path("app"), Path("tests"), Path("migrations"), Path("scripts"))
+    candidate_tokens = ("linebot.v3.messaging", *forbidden_names)
     python_paths = sorted(path for root in source_roots for path in root.rglob("*.py"))
     for path in python_paths:
         if path in allowed_paths:
             continue
-        tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+        source = path.read_text(encoding="utf-8")
+        if not any(token in source for token in candidate_tokens):
+            continue
+        tree = ast.parse(source, filename=str(path))
         for node in ast.walk(tree):
             imports_messaging_sdk = (
                 isinstance(node, ast.ImportFrom)

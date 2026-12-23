@@ -223,12 +223,15 @@ def create_weather_data_with_fetchtime() -> Callable[..., list[Weather]]:
     return _create
 
 
-@pytest.fixture(autouse=True)
-def setup_weather_tests() -> Iterator[None]:
-    """Setup admin divisions and clean up after weather tests."""
-    # Initialize admin divisions before tests
+@pytest.fixture(scope="session", autouse=True)
+def _init_weather_admin_divisions() -> None:
+    """Initialize admin divisions once for the weather test session."""
     initialize_admin_divisions()
 
+
+@pytest.fixture(autouse=True)
+def setup_weather_tests() -> Iterator[None]:
+    """Clean up weather and location tables after each weather test."""
     yield  # Run the test
 
     # Clean up after test
