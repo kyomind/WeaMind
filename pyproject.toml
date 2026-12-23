@@ -120,7 +120,7 @@ show_contexts = true
 title = "Coverage Report for WeaMind"
 
 [tool.pytest.ini_options]
-addopts = "-ra --strict-config --strict-markers --cov=app --cov-report=xml --cov-report=term-missing"
+addopts = "-ra --strict-config --strict-markers"
 timeout = 30  # seconds per test; tune for the project, always positive
 filterwarnings = ["error"]
 markers = [

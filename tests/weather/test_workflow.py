@@ -6,7 +6,7 @@ from typing import Any
 from unittest.mock import patch
 
 import pytest
-from sqlalchemy import create_engine, select
+from sqlalchemy import Engine, create_engine, select
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.core.database import Base
@@ -16,12 +16,21 @@ from app.weather.models import Location, Weather
 from app.weather.workflow import query_preset, query_shared_location, query_text
 
 
-@pytest.fixture
-def workflow_db() -> Iterator[tuple[sessionmaker[Session], Location]]:
-    """Provide an isolated SQLite adapter populated with a location and forecast."""
+@pytest.fixture(scope="module")
+def _workflow_engine() -> Iterator[Engine]:
+    """Create one in-memory SQLite engine with schema for all workflow tests."""
     engine = create_engine("sqlite://")
     Base.metadata.create_all(engine)
-    factory = sessionmaker(engine, autoflush=False)
+    yield engine
+    engine.dispose()
+
+
+@pytest.fixture
+def workflow_db(
+    _workflow_engine: Engine,
+) -> Iterator[tuple[sessionmaker[Session], Location]]:
+    """Provide an isolated SQLite adapter populated with a location and forecast."""
+    factory = sessionmaker(_workflow_engine, autoflush=False)
     with factory.begin() as session:
         location = Location(
             geocode="63000010",
@@ -54,7 +63,11 @@ def workflow_db() -> Iterator[tuple[sessionmaker[Session], Location]]:
             ]
         )
     yield factory, location
-    engine.dispose()
+    with factory.begin() as session:
+        session.query(UserQuery).delete()
+        session.query(User).delete()
+        session.query(Weather).delete()
+        session.query(Location).delete()
 
 
 def test_text_query_records_history_and_returns_dtos(

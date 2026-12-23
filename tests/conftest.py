@@ -1,6 +1,7 @@
 """Global test configuration and fixtures for WeaMind test suite."""
 
 import ipaddress
+import logging
 import os
 import sys
 from collections.abc import Iterator
@@ -37,13 +38,18 @@ def _is_dns_lookup(host: object) -> bool:
     return False
 
 
+_GUARDED_EVENTS = frozenset(("socket.connect", "socket.getaddrinfo", "socket.gethostbyname"))
+
+
 def _guard(event: str, args: tuple[object, ...]) -> None:
+    if event not in _GUARDED_EVENTS:
+        return
     if event == "socket.connect":
         address = args[1]
         if not isinstance(address, tuple) or _is_local(address[0]):
             return  # Unix socket path or loopback
         message = f"Real network access blocked: {address!r}; inject a fake"
-    elif event in ("socket.getaddrinfo", "socket.gethostbyname") and _is_dns_lookup(args[0]):
+    elif _is_dns_lookup(args[0]):
         message = f"Real DNS lookup blocked: {args[0]!r}; inject a fake resolver"
     else:
         return
@@ -89,12 +95,20 @@ sys.path.append(str(Path(__file__).resolve().parent.parent))
 from app.core.database import Base, engine
 from app.main import app
 
+# Avoid writing test log lines to logs/app.log on disk during the test session.
+# Logging-specific tests configure their own temporary handlers explicitly.
+for _logger_name in ("", "uvicorn", "uvicorn.access"):
+    _logger = logging.getLogger(_logger_name)
+    for _handler in list(_logger.handlers):
+        if isinstance(_handler, logging.FileHandler):
+            _logger.removeHandler(_handler)
+            _handler.close()
+
 Base.metadata.create_all(bind=engine)
-# Use a module-level singleton instead of creating a new client per fixture
-_client = TestClient(app)
 
 
-@pytest.fixture()
-def client() -> TestClient:
-    """Provide a FastAPI test client."""
-    return _client
+@pytest.fixture(scope="session")
+def client() -> Iterator[TestClient]:
+    """Provide a FastAPI test client with a reused lifespan/portal across the session."""
+    with TestClient(app) as test_client:
+        yield test_client

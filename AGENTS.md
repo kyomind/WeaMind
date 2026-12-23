@@ -35,8 +35,8 @@ Load these only when relevant to the task:
 
 ## Core Development Commands
 
-- Tests: follow `.github/instructions/testing-execution.instructions.md`. `uv run pytest` reports coverage in the terminal and `coverage.xml` by default via `pyproject.toml`.
-- HTML coverage report (only when needed): `uv run pytest --cov-report=html`
+- Tests: follow `.github/instructions/testing-execution.instructions.md`. `uv run pytest` runs fast without coverage by default; run `make test-cov` or `uv run pytest --cov=app --cov-report=xml --cov-report=term-missing` when coverage reports are needed (CI passes `--cov` explicitly).
+- HTML coverage report (only when needed): `uv run pytest --cov=app --cov-report=html`
 - Lint: `uv run ruff check .`
 - Format: `uv run ruff format .`
 - Type check: `uv run pyright .`
