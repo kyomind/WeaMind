@@ -1,14 +1,18 @@
 """Provide forecast retrieval operations."""
 
 import logging
+from collections.abc import Sequence
 from datetime import UTC, datetime, timedelta
 
-from sqlalchemy import func
+from sqlalchemy import and_, func
 from sqlalchemy.orm import Session
 
 from app.weather.models import Weather
 
 logger = logging.getLogger(__name__)
+
+# 3-hour periods that make up a 24-hour forecast
+MAX_FORECAST_PERIODS = 8
 
 
 class WeatherService:
@@ -31,35 +35,9 @@ class WeatherService:
                           ordered by start_time. Empty list if no data found.
         """
         try:
-            # Get the latest fetched_at timestamp for this location (within freshness window)
-            # Use explicit UTC time to ensure consistency with stored data
-            utc_now = datetime.now(UTC)
-            freshness_threshold = utc_now - timedelta(hours=6.5)
-
-            latest_fetched_subquery = (
-                session.query(func.max(Weather.fetched_at))
-                .filter(
-                    Weather.location_id == location_id, Weather.fetched_at >= freshness_threshold
-                )
-                .scalar_subquery()
-            )
-
-            # Sliding window query as defined in weather-query-logic.md
-            # Use database-agnostic approach: get all recent data and filter in Python if needed
-            weather_data = (
-                session.query(Weather)
-                .filter(
-                    Weather.location_id == location_id,
-                    # Filter out expired time periods (sliding window key) - use same UTC time
-                    Weather.end_time > utc_now,
-                    # Get data from the latest batch (already filtered for freshness)
-                    Weather.fetched_at == latest_fetched_subquery,
-                )
-                .order_by(Weather.start_time)
-                .limit(8)
-                .all()
-            )
-
+            weather_data = WeatherService.get_forecasts_by_locations(session, [location_id])[
+                location_id
+            ]
             logger.info(
                 f"Retrieved {len(weather_data)} weather records for location_id={location_id}"
             )
@@ -69,3 +47,60 @@ class WeatherService:
             return []
         else:
             return weather_data
+
+    @staticmethod
+    def get_forecasts_by_locations(
+        session: Session, location_ids: Sequence[int]
+    ) -> dict[int, list[Weather]]:
+        """
+        Get the sliding-window forecast of several locations with a single query.
+
+        This is the only place that defines which batch is fresh and which periods are shown.
+        Database errors propagate, so callers can tell a failure from a missing forecast.
+
+        Args:
+            session: Database session owned by the caller
+            location_ids: IDs of the locations to query weather for
+
+        Returns:
+            Up to 8 Weather objects ordered by start_time for every requested ID. The list is
+            empty when a location has no fresh data.
+        """
+        # Use explicit UTC time to ensure consistency with stored data
+        utc_now = datetime.now(UTC)
+        freshness_threshold = utc_now - timedelta(hours=6.5)
+
+        # Each location has its own latest batch, because the ETL updates them separately
+        latest_batch = (
+            session.query(
+                Weather.location_id.label("location_id"),
+                func.max(Weather.fetched_at).label("fetched_at"),
+            )
+            .filter(
+                Weather.location_id.in_(location_ids), Weather.fetched_at >= freshness_threshold
+            )
+            .group_by(Weather.location_id)
+            .subquery()
+        )
+        weather_data = (
+            session.query(Weather)
+            .join(
+                latest_batch,
+                and_(
+                    Weather.location_id == latest_batch.c.location_id,
+                    Weather.fetched_at == latest_batch.c.fetched_at,
+                ),
+            )
+            # Filter out expired time periods (sliding window key) - use same UTC time
+            .filter(Weather.end_time > utc_now)
+            .order_by(Weather.start_time)
+            .all()
+        )
+
+        # A batch holds only about 9 periods per location, so cap it here instead of in SQL
+        forecasts: dict[int, list[Weather]] = {location_id: [] for location_id in location_ids}
+        for weather in weather_data:
+            forecast = forecasts[weather.location_id]
+            if len(forecast) < MAX_FORECAST_PERIODS:
+                forecast.append(weather)
+        return forecasts

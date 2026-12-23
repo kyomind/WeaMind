@@ -44,6 +44,7 @@ app.add_middleware(CORSMiddleware, allow_origins=["https://liff.line.me"])
 # 路由註冊
 app.include_router(user_router, tags=["user"])
 app.include_router(line_router, tags=["line"])
+app.include_router(weather_router, tags=["weather"])
 ```
 
 ### 2. 核心基礎設施 (`app/core/`)
@@ -221,6 +222,15 @@ def extract_location_from_address(address: str) -> tuple[str, str] | None:
 def find_nearest_location(session: Session, lat: float, lon: float) -> Location | None:
     # Haversine 公式計算最短距離
 ```
+
+#### 5.3 預報 API (`router.py`、`schemas.py`)
+**功能**: 供網頁地圖使用的公開唯讀 API，免登入
+
+- `GET /weather/forecasts?county=臺北市` 回傳整個縣市；`?location=新北市永和區` 可重複，最多 20 個。兩種參數必須且只能提供一種。
+- 不存在的縣市回 404，不存在的 Location 直接略過，參數錯誤回 422。名稱須與資料庫完全相同，不做「台→臺」轉換。
+- 新鮮度、批次與時段規則只定義在 `WeatherService.get_forecasts_by_locations`，Bot 與 API 共用，且不論查幾個 Location 都只查詢一次。
+- 資料庫錯誤在 API 會回 5xx；Bot 使用的 `get_weather_forecast_by_location` 則維持記錄錯誤並回傳空預報。
+- 這不是 Weather Query，不會寫入 Query History。
 
 ## 核心業務流程
 

@@ -11,6 +11,7 @@ from app.core.config import settings, setup_logging
 from app.line import metrics as line_metrics
 from app.line.router import router as line_router
 from app.user.router import router as user_router
+from app.weather.router import router as weather_router
 
 # Setup logging
 setup_logging()
@@ -80,6 +81,7 @@ async def metrics() -> Response:
 # Register routers from modules
 app.include_router(user_router, tags=["user"])  # no prefix; LIFF calls it same-origin
 app.include_router(line_router, tags=["line"])
+app.include_router(weather_router, tags=["weather"])
 
 # Mount static files for LIFF
 app.mount("/static", StaticFiles(directory="static"), name="static")
