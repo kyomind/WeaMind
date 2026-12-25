@@ -6,7 +6,6 @@ import logging
 from dataclasses import dataclass, field
 from enum import StrEnum
 from typing import Protocol
-from urllib.parse import urlsplit
 
 from linebot.v3.messaging import (
     ApiClient,
@@ -18,7 +17,6 @@ from linebot.v3.messaging import (
     QuickReplyItem,
     ReplyMessageRequest,
     TextMessage,
-    URIAction,
 )
 from linebot.v3.messaging.exceptions import ApiException
 from urllib3.exceptions import HTTPError
@@ -53,22 +51,6 @@ class MessageChoice:
         """Validate the message choice."""
         _validate_text(self.label, "label")
         _validate_text(self.text, "text")
-
-
-@dataclass(frozen=True, slots=True)
-class UriChoice:
-    """Represent an immutable URI Quick Reply choice."""
-
-    label: str
-    uri: str
-
-    def __post_init__(self) -> None:
-        """Validate the URI choice."""
-        _validate_text(self.label, "label")
-        _validate_text(self.uri, "uri")
-        parsed_uri = urlsplit(self.uri)
-        if parsed_uri.scheme not in {"http", "https"} or not parsed_uri.netloc:
-            raise ValueError("uri must be an absolute HTTP(S) URL")
 
 
 @dataclass(frozen=True, slots=True)
@@ -108,20 +90,7 @@ class LocationRequestRecipe:
         _validate_text(self.label, "label")
 
 
-@dataclass(frozen=True, slots=True)
-class UriChoicesRecipe:
-    """Describe a text reply with URI Quick Reply choices."""
-
-    text: str
-    choices: tuple[UriChoice, ...]
-
-    def __post_init__(self) -> None:
-        """Validate the URI choices recipe."""
-        _validate_text(self.text, "text")
-        _validate_choices(self.choices)
-
-
-type ReplyRecipe = TextRecipe | MessageChoicesRecipe | LocationRequestRecipe | UriChoicesRecipe
+type ReplyRecipe = TextRecipe | MessageChoicesRecipe | LocationRequestRecipe
 
 
 class SendErrorCategory(StrEnum):
@@ -263,17 +232,6 @@ class LineSdkReplyMessenger:
                         imageUrl=None,
                         action=LocationAction(label=recipe.label),
                     )
-                ]
-            )
-        elif isinstance(recipe, UriChoicesRecipe):
-            quick_reply = QuickReply(
-                items=[
-                    QuickReplyItem(
-                        type="action",
-                        imageUrl=None,
-                        action=URIAction(label=choice.label, uri=choice.uri, altUri=None),
-                    )
-                    for choice in recipe.choices
                 ]
             )
 

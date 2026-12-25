@@ -14,8 +14,6 @@ from app.line.messaging import (
     MessageChoicesRecipe,
     ReplyRecipe,
     TextRecipe,
-    UriChoice,
-    UriChoicesRecipe,
 )
 from app.user.service import create_user_if_not_exists, get_recent_queries, get_user_by_line_id
 from app.weather.workflow import query_preset
@@ -52,11 +50,6 @@ class RecentQueriesAction:
 
 
 @dataclass(frozen=True)
-class OtherMenuAction:
-    """Show links from the other-information menu."""
-
-
-@dataclass(frozen=True)
 class InvalidAction:
     """Preserve the specific recipe for invalid or incomplete PostBack data."""
 
@@ -68,7 +61,6 @@ type PostbackAction = (
     | CurrentWeatherAction
     | LocationSettingsAction
     | RecentQueriesAction
-    | OtherMenuAction
     | InvalidAction
 )
 
@@ -104,11 +96,6 @@ def prepare_postback(raw_data: str, user_id: str) -> PostbackPlan:
         return PostbackPlan(InvalidAction(TextRecipe("未知的設定類型")), False, _LOCK_DENIED_RECIPE)
     if action == "recent_queries":
         return PostbackPlan(RecentQueriesAction(user_id), True, _LOCK_DENIED_RECIPE)
-    if action == "other":
-        if action_type == "menu":
-            return PostbackPlan(OtherMenuAction(), False, _LOCK_DENIED_RECIPE)
-        logger.warning("Unknown other PostBack type", extra={"type": action_type})
-        return PostbackPlan(InvalidAction(TextRecipe("未知的操作")), False, _LOCK_DENIED_RECIPE)
     logger.warning("Unknown PostBack action", extra={"postback_data": data})
     return PostbackPlan(InvalidAction(TextRecipe("未知的操作")), False, _LOCK_DENIED_RECIPE)
 
@@ -131,15 +118,6 @@ def execute_postback(plan: PostbackPlan) -> ReplyRecipe:
         )
     if isinstance(action, RecentQueriesAction):
         return _execute_recent_queries(action)
-    if isinstance(action, OtherMenuAction):
-        return UriChoicesRecipe(
-            text="請選擇想了解的資訊：",
-            choices=(
-                UriChoice("🔄 更新", "https://github.com/kyomind/WeaMind/blob/main/CHANGELOG.md"),
-                UriChoice("📖 使用說明", "https://github.com/kyomind/WeaMind/blob/main/README.md"),
-                UriChoice("ℹ️ 專案介紹", f"{settings.BASE_URL}/static/about/index.html"),
-            ),
-        )
     return action.recipe
 
 
