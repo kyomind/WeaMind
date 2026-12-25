@@ -101,7 +101,7 @@
     <text x="2083" y="650" text-anchor="middle" font-family="Arial, sans-serif" font-size="120" font-weight="bold" fill="#2C3E50">最近查過</text>
   </g>
 
-  <!-- 第二行：地圖查詢、設定地點、更多資訊 -->
+  <!-- 第二行：地圖查詢、設定地點、天氣地圖 -->
 
   <!-- 格子4：地圖查詢 -->
   <g id="current-location">
@@ -138,17 +138,15 @@
     <text x="1250" y="1490" text-anchor="middle" font-family="Arial, sans-serif" font-size="120" font-weight="bold" fill="#2C3E50">地圖查詢</text>
   </g>
 
-  <!-- 格子6：更多資訊 -->
-  <g id="more-options">
+  <!-- 格子6：天氣地圖 -->
+  <g id="weather-map">
     <rect x="1667" y="843" width="833" height="843" fill="rgba(76,144,226,0.05)" stroke="#4A90E2" stroke-width="1"/>
-    <!-- 更多選項圖示 - 三個點 -->
+    <!-- 摺疊地圖圖示 - 三個折面 -->
     <circle cx="2083" cy="1123" r="160" fill="#4A90E2"/>
-    <circle cx="2083" cy="1123" r="130" fill="white"/>
-    <!-- 三個水平點代表更多選項 -->
-    <circle cx="2033" cy="1123" r="15" fill="#4A90E2"/>
-    <circle cx="2083" cy="1123" r="15" fill="#4A90E2"/>
-    <circle cx="2133" cy="1123" r="15" fill="#4A90E2"/>
+    <polygon points="1978,1073 2042,1043 2042,1173 1978,1203" fill="white"/>
+    <polygon points="2051,1043 2115,1073 2115,1203 2051,1173" fill="white"/>
+    <polygon points="2124,1073 2188,1043 2188,1173 2124,1203" fill="white"/>
 
-    <text x="2083" y="1490" text-anchor="middle" font-family="Arial, sans-serif" font-size="120" font-weight="bold" fill="#2C3E50">更多資訊</text>
+    <text x="2083" y="1490" text-anchor="middle" font-family="Arial, sans-serif" font-size="120" font-weight="bold" fill="#2C3E50">天氣地圖</text>
   </g>
 </svg>

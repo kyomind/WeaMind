@@ -20,6 +20,7 @@
 - **Saved Locations** — Set a home and work address for one-tap weather lookups.
 - **Recent Queries** — Quickly revisit any of your last 5 searched locations.
 - **Map Query** — Tap anywhere on a map to check the weather — not just your current location.
+- **Weather Map** — Tap `天氣地圖` in the menu to open the [web map](https://k8s.kyomind.tw/map/) in your external browser, browse precipitation forecasts by county and township, and pin locations.
 
 ---
 

@@ -78,9 +78,8 @@
                 "height": 843
             },
             "action": {
-                "type": "postback",
-                "data": "action=other&type=menu",
-                "displayText": "更多資訊"
+                "type": "uri",
+                "uri": "https://k8s.kyomind.tw/map/?openExternalBrowser=1"
             }
         }
     ]
