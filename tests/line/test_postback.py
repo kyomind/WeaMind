@@ -13,14 +13,11 @@ from app.line.messaging import (
     MessageChoicesRecipe,
     SentReply,
     TextRecipe,
-    UriChoice,
-    UriChoicesRecipe,
 )
 from app.line.postback import (
     CurrentWeatherAction,
     InvalidAction,
     LocationSettingsAction,
-    OtherMenuAction,
     PresetWeatherAction,
     RecentQueriesAction,
     execute_postback,
@@ -50,8 +47,7 @@ def _event(
         ("action=weather&type=current", CurrentWeatherAction, False),
         ("action=settings&type=location", LocationSettingsAction, False),
         ("action=recent_queries", RecentQueriesAction, True),
-        ("action=other&type=menu", OtherMenuAction, False),
-        ("action=other&type=nope", InvalidAction, False),
+        ("action=other&type=menu", InvalidAction, False),
         ("action=nope", InvalidAction, False),
     ],
 )
@@ -74,9 +70,9 @@ def test_prepare_preserves_specific_invalid_recipe() -> None:
     )
 
 
-@pytest.mark.parametrize("raw_data", ["", "action=unknown"])
+@pytest.mark.parametrize("raw_data", ["", "action=unknown", "action=other&type=menu"])
 def test_prepare_contains_empty_or_unknown_data(raw_data: str) -> None:
-    """Turn empty or unknown data into the compatible invalid action."""
+    """Turn empty, unknown, or retired data into the compatible invalid action."""
     assert prepare_postback(raw_data, "user").action == InvalidAction(TextRecipe("未知的操作"))
 
 
@@ -174,20 +170,6 @@ def test_execute_location_settings_recipe() -> None:
         "地點設定\n\n請點擊下方連結設定您的常用地點：\n"
         "https://example.test/static/liff/location/index.html\n\n"
         "設定完成後，您就可以透過快捷功能查詢住家或公司的天氣了！"
-    )
-
-
-def test_execute_other_menu_recipe() -> None:
-    """Build all existing information links in their stable order."""
-    with patch("app.line.postback.settings.BASE_URL", "https://example.test"):
-        recipe = execute_postback(prepare_postback("action=other&type=menu", "user"))
-    assert recipe == UriChoicesRecipe(
-        text="請選擇想了解的資訊：",
-        choices=(
-            UriChoice("🔄 更新", "https://github.com/kyomind/WeaMind/blob/main/CHANGELOG.md"),
-            UriChoice("📖 使用說明", "https://github.com/kyomind/WeaMind/blob/main/README.md"),
-            UriChoice("ℹ️ 專案介紹", "https://example.test/static/about/index.html"),
-        ),
     )
 
 

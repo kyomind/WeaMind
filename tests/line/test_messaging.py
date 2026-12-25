@@ -11,7 +11,6 @@ from linebot.v3.messaging import (
     MessageAction,
     ReplyMessageRequest,
     TextMessage,
-    URIAction,
 )
 from linebot.v3.messaging.exceptions import ApiException
 from urllib3.exceptions import HTTPError
@@ -26,8 +25,6 @@ from app.line.messaging import (
     SendResult,
     SentReply,
     TextRecipe,
-    UriChoice,
-    UriChoicesRecipe,
 )
 
 
@@ -43,14 +40,10 @@ class TestRecipeValidation:
             lambda: MessageChoice("臺北", " "),
             lambda: LocationRequestRecipe("請選地點", ""),
             lambda: MessageChoicesRecipe("請選地點", ()),
-            lambda: UriChoicesRecipe("請選連結", ()),
             lambda: MessageChoicesRecipe(
                 "請選地點",
                 tuple(MessageChoice(str(index), str(index)) for index in range(14)),
             ),
-            lambda: UriChoice("文件", "/relative/path"),
-            lambda: UriChoice("文件", "ftp://example.com/file"),
-            lambda: UriChoice("文件", "https:///missing-host"),
         ],
     )
     def test_recipe_rejects_invalid_values(self, factory: Callable[[], object]) -> None:
@@ -179,25 +172,6 @@ class TestRecipeTranslation:
         assert len(actions) == 1
         assert isinstance(actions[0], LocationAction)
         assert actions[0].label == "開啟地圖"
-
-    def test_uri_choices_translation(self) -> None:
-        """Translate URI choices while preserving absolute URLs."""
-        recipe = UriChoicesRecipe(
-            "請選擇",
-            (
-                UriChoice("文件", "https://example.com/docs"),
-                UriChoice("首頁", "http://example.com"),
-            ),
-        )
-
-        request = LineSdkReplyMessenger._build_request("token", recipe)
-
-        actions = [item.action for item in request.messages[0].quick_reply.items]
-        assert all(isinstance(action, URIAction) for action in actions)
-        assert [(action.label, action.uri) for action in actions] == [
-            ("文件", "https://example.com/docs"),
-            ("首頁", "http://example.com"),
-        ]
 
 
 class TestLineSdkReplyMessenger:
