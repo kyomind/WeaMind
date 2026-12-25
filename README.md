@@ -40,7 +40,7 @@ WeaMind 是一個智慧天氣 LINE Bot，透過簡單的操作或文字查詢，
 
 加入 WeaMind 為好友後，點擊聊天視窗下方的「功能選單」即可開始使用。
 
-![WeaMind](https://img.kyomind.tw/2352352we-min-20250929-222126.png)
+![WeaMind 功能選單](docs/rich_menu/rich_menu.png)
 
 ### 1. 智慧文字搜尋
 - 直接輸入「二級行政區」名稱，例如「`大安區`」、「`水上`」、「`中壢`」，就能快速查詢。

@@ -12,7 +12,7 @@
 - **外部瀏覽器開啟**：採用 `?openExternalBrowser=1`，讓手機 LINE 跳外部瀏覽器開啟，與 Safari／Chrome 及主畫面共用 `localStorage` 的釘選地點。
 - **ADR 0001 範圍調整**：[0001-separate-web-repo-same-host.md](adr/0001-separate-web-repo-same-host.md) 已更新，記錄 `k8s.kyomind.tw/map/` 由全體預設選單對外開放，仍暫緩自訂 `weather.kyomind.tw` 網域（接受日後換網域需重新釘選）。
 - **圖片匯出工具**：以 macOS `sips` 由 `docs/rich_menu/rich_menu_template.svg` 匯出 `2500×1686` PNG（`893,082 bytes`），避免無頭 Chrome 合成粗體與字距位移影響其餘 5 格。
-- **刻意保留**：`static/about/` 與 `static/help/` 保留不動，避免外部書籤 404；`README.md` 引用的外部舊選單截圖未更換，由 Kyo 決定先維持現狀。
+- **刻意保留**：`static/about/` 與 `static/help/` 保留不動，避免外部書籤 404。`README.md` 原本引用的外部舊截圖已改為直接引用 repo 內的 `docs/rich_menu/rich_menu.png`，避免日後再次不同步。
 
 ## LINE 正式選單與回復
 
