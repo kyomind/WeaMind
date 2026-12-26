@@ -39,7 +39,7 @@ Prefer practical maintenance: read the evidence, make the smallest useful change
 Start with a compact snapshot unless the user gave a specific PR, run, or alert URL.
 
 ```bash
-gh pr list --repo kyomind/WeaMind --author app/dependabot --state open --json number,title,headRefName,baseRefName,mergeStateStatus,statusCheckRollup,url
+gh pr list --repo kyomind/WeaMind --app dependabot --state open --json number,title,headRefName,baseRefName,mergeStateStatus,statusCheckRollup,url
 gh run list --repo kyomind/WeaMind --limit 10 --status failure
 gh api "/repos/kyomind/WeaMind/code-scanning/alerts?state=open"
 gh api "/repos/kyomind/WeaMind/dependabot/alerts?state=open"
@@ -132,7 +132,7 @@ Run only checks that match the item you handled:
 - `uv run pyright .`
 - `uv run bandit -c bandit.yaml -r app`
 - `uv run pip-audit --progress-spinner=off`
-- `python3 scripts/check_pip_audit_ignores.py`
+- `uv run python scripts/check_pip_audit_ignores.py`
 - `gh pr checks <pr-number> --repo kyomind/WeaMind`
 
 If validation cannot be run, report why and what evidence you used instead.

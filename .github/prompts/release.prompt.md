@@ -54,7 +54,7 @@ Silence, a version request, or an ambiguous response is not approval. If the use
    - Add only meaningful product changes.
    - Write only the draft to `CHANGELOG.md`; leave version files untouched.
 4. Present the exact diff and source-commit summary to the user, then stop.
-5. After explicit user approval, confirm the CHANGELOG diff still matches the approved wording.
+5. After explicit user approval, confirm the CHANGELOG diff still matches the approved wording. The release script runs `git push origin main --tags`. Compare local tags with `origin` before proceeding; stop if you cannot verify that every tag to be pushed is authorized.
 6. Release the version with `make changelog-release VERSION=x.y.z`.
    - Require a clean `main` branch except for the approved `CHANGELOG.md` change.
    - Update the version in `pyproject.toml`.
@@ -66,7 +66,7 @@ Silence, a version request, or an ambiguous response is not approval. If the use
    - Confirm the main CI and CodeQL runs succeed.
    - Confirm GitHub Release creation succeeds.
    - Confirm the versioned multi-platform GHCR image is published.
-   - Confirm the automated `weamind-infra` version-update PR is created.
+   - Confirm the automated `weamind-infra` version-update PR was created or updated. If the script skipped the PR because there was no diff, verify that `manifests/deployment.yaml` on the infra repo's `main` already uses the target image. Otherwise report verification as incomplete.
 
 ## CHANGELOG Writing Rules
 
@@ -134,7 +134,7 @@ Exclude commits that are not user-facing, such as:
 - Write the uncommitted draft to `CHANGELOG.md` and show its diff and source commits.
 - Receive explicit user approval of the current diff.
 - Run `make changelog-release VERSION=x.y.z`.
-- Confirm CI, CodeQL, GitHub Release, GHCR publishing, and infra PR creation succeeded.
+- Confirm CI, CodeQL, GitHub Release, and GHCR publishing succeeded and verify the infra outcome in step 7.
 
 ## Output Requirements
 
@@ -144,5 +144,5 @@ When finishing, report:
 2. the source commits used
 3. the files updated
 4. the release commits and tag
-5. the GitHub Release and infra PR links
+5. the GitHub Release link and the infra PR link or evidence for the verified no-diff skip
 6. the verification result
