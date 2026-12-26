@@ -1,6 +1,6 @@
 # WeaMind Coding Agent Instructions
 
-This repo owns the FastAPI `line-bot` service. Weather ETL (called `weamind-data` in the architecture docs) and Kubernetes deployment (`weamind-infra`) live in separate repositories.
+This repo owns the FastAPI `line-bot` service. Weather ETL (`wea-data`, called `weamind-data` in the architecture docs) and Kubernetes deployment (`weamind-infra`) live in separate repositories.
 
 Before running commands, follow `.github/instructions/tool-usage.instructions.md`. Use `uv` for packages and virtual environments; prefix all Python commands with `uv run`.
 
@@ -30,7 +30,7 @@ Load these only when relevant to the task:
 - **Before exploring a domain**: follow `docs/agents/domain.md` for the single-context glossary (`GLOSSARY.md`) and relevant decisions (`docs/adr/`).
 
 ## Scheduled Maintenance
-- `~/Code/agent-scheduler` runs the `weamind-maintenance-codex` job every Saturday 02:00 (Asia/Taipei). It executes `.github/prompts/github-maintenance.prompt.md` unattended in this repo and may merge PRs, push commits, and rerun workflows.
+- `~/Code/agent-scheduler` runs the `weamind-maintenance-codex` job on the schedule in its `jobs.toml`. It executes `.github/prompts/github-maintenance.prompt.md` unattended in a temporary clone of this repo and may merge PRs, push commits, and rerun workflows.
 - Before moving, renaming, or restructuring `github-maintenance.prompt.md`, check that the job still works; the job lives in another repository, so confirm with the user before changing it.
 
 ## Core Development Commands
