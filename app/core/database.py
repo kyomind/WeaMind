@@ -22,6 +22,7 @@ engine = create_engine(
     echo=settings.DEBUG,
     connect_args=connect_args,
     poolclass=poolclass,
+    pool_pre_ping=True,
 )
 SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False, future=True)
 
