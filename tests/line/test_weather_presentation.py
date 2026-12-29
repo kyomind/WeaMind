@@ -20,15 +20,20 @@ from app.weather.workflow import (
 )
 
 
-def _forecast(hour: int, emoji: str | None = "☀️") -> ForecastData:
+def _forecast(
+    hour: int,
+    emoji: str | None = "☀️",
+    max_temperature: int | None = 30,
+    precipitation_probability: int | None = 10,
+) -> ForecastData:
     """Create one forecast period starting at the given UTC hour."""
     return ForecastData(
         start_time=datetime(2026, 8, 12, hour),
         end_time=datetime(2026, 8, 12, hour) + timedelta(hours=3),
         fetched_at=datetime(2026, 8, 12, 0),
         weather_emoji=emoji,
-        precipitation_probability=10,
-        max_temperature=30,
+        precipitation_probability=precipitation_probability,
+        max_temperature=max_temperature,
     )
 
 
@@ -164,6 +169,24 @@ def test_forecast_renders_in_taiwan_time() -> None:
 
     assert build_weather_reply(result, QueryKind.TEXT) == TextRecipe(
         "🗺️ 臺北市松山區\n\n☀️ 08-11 🌡️30°💧10%\n\n08/12 08:00 更新"
+    )
+
+
+def test_forecast_distinguishes_missing_temperature_from_zero_and_negative() -> None:
+    """Show a unit only for measured temperatures and keep the rain fallback."""
+    result = WeatherQueryResult(
+        QueryOutcome.FORECAST,
+        locations=(ResolvedLocation(1, "臺北市松山區"),),
+        forecast=(
+            _forecast(0, max_temperature=None, precipitation_probability=None),
+            _forecast(3, max_temperature=0),
+            _forecast(6, max_temperature=-2),
+        ),
+    )
+
+    assert build_weather_reply(result, QueryKind.TEXT) == TextRecipe(  # noqa: S101
+        "🗺️ 臺北市松山區\n\n☀️ 08-11 🌡️無資料💧0%\n☀️ 11-14 🌡️0°💧10%\n"
+        "☀️ 14-17 🌡️-2°💧10%\n\n08/12 08:00 更新"
     )
 
 

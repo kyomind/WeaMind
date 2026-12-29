@@ -111,10 +111,10 @@ def _format_forecast(location: ResolvedLocation, forecast: tuple[ForecastData, .
     for index, weather in enumerate(forecast[:8], start=1):
         start = weather.start_time.replace(tzinfo=UTC).astimezone(taiwan_tz)
         end = weather.end_time.replace(tzinfo=UTC).astimezone(taiwan_tz)
+        temperature = "無資料" if weather.max_temperature is None else f"{weather.max_temperature}°"
         precipitation = weather.precipitation_probability or 0
         lines.append(
-            f"{weather.weather_emoji or '⛅'} {start:%H}-{end:%H} "
-            f"🌡️{weather.max_temperature}°💧{precipitation}%"
+            f"{weather.weather_emoji or '⛅'} {start:%H}-{end:%H} 🌡️{temperature}💧{precipitation}%"
         )
         if index == 4 and len(forecast) > 4:
             lines.append("")
