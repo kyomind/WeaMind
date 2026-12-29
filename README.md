@@ -1,5 +1,5 @@
 [![WeaMind CI](https://github.com/kyomind/WeaMind/actions/workflows/ci.yml/badge.svg)](https://github.com/kyomind/WeaMind/actions/workflows/ci.yml)
-[![CodeQL](https://github.com/kyomind/WeaMind/actions/workflows/codeql.yml/badge.svg)](https://github.com/kyomind/WeaMind/security/code-scanning)
+[![CodeQL](https://github.com/kyomind/WeaMind/actions/workflows/codeql.yml/badge.svg)](https://github.com/kyomind/WeaMind/actions/workflows/codeql.yml)
 [![codecov](https://codecov.io/gh/kyomind/WeaMind/branch/main/graph/badge.svg)](https://codecov.io/gh/kyomind/WeaMind)
 [![SonarCloud](https://sonarcloud.io/api/project_badges/measure?project=kyomind_WeaMind&metric=sqale_rating)](https://sonarcloud.io/summary/overall?id=kyomind_WeaMind)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
@@ -57,7 +57,7 @@ WeaMind 是一個智慧天氣 LINE Bot，透過簡單的操作或文字查詢，
 ### 4. 地圖查詢
 - 點擊「`地圖查詢`」開啟 LINE 地圖介面。
 - 在地圖上選擇任意位置，系統會自動查詢該地點的天氣。
-- 不限於目前所在位置，可查詢**任何地點**的天氣。
+- 不限於目前所在位置，可查詢台灣境內其他地點的天氣。
 
 ### 5. 天氣地圖
 - 點擊「`天氣地圖`」會用外部瀏覽器開啟[網頁版天氣地圖](https://k8s.kyomind.tw/map/)。
@@ -84,12 +84,11 @@ WeaMind 是一個智慧天氣 LINE Bot，透過簡單的操作或文字查詢，
 [HTML 網頁版](https://kyomind.github.io/WeaMind/)
 
 ### Fast ACK Webhook 架構
-- **數十毫秒 ACK**：Webhook Handler 收到請求後立即驗證並回應 LINE Platform，避免平台重送。
-- **2 秒內回應**：快速 ACK → 背景處理 → 回應用戶。
+- **驗簽後 ACK**：Webhook Handler 驗證簽章後先回應 LINE Platform，再由背景任務處理事件並回覆用戶。
 - **非阻塞設計**：使用 FastAPI `BackgroundTasks` 處理業務邏輯，不阻塞 webhook 回應。
 
 ### Redis 分散式鎖
-- **2 秒鎖定機制**：避免用戶快速連點造成重複處理。
+- **防止重複處理**：用短期鎖避免快速連點，鎖定秒數由 `PROCESSING_LOCK_TTL_SECONDS` 設定。
 - **異常降級策略**：Redis 異常時核心服務繼續運作。
 - **選擇性加鎖**：僅對按鈕操作加鎖，文字查詢不受影響。
 
@@ -100,7 +99,7 @@ WeaMind 是一個智慧天氣 LINE Bot，透過簡單的操作或文字查詢，
 ### pytest 單元測試體系
 - **完整模組覆蓋**：測試結構對應 `app/`，涵蓋 `core`、`line`、`weather`、`user` 各模組（即時覆蓋率見頁首 Codecov 徽章）。
 - **獨立測試環境**：SQLite 記憶體資料庫 + fixtures，每個測試獨立運行不互相干擾。
-- **Codecov 監控**：每次 PR 自動檢查覆蓋率變化，防止新功能降低測試覆蓋率。
+- **Codecov 監控**：向 `main` 提交 PR 時上傳覆蓋率報告，Dependabot 的 PR 除外。
 
 ### 現代化開發工具
 - **uv 套件管理**：統一的 Python 套件與虛擬環境管理，所有指令使用 `uv run` 執行。
@@ -110,8 +109,8 @@ WeaMind 是一個智慧天氣 LINE Bot，透過簡單的操作或文字查詢，
 - **安全掃描工具**：Bandit（靜態安全分析）、pip-audit（CVE 檢查）、detect-secrets（敏感資料防護）。
 
 ### CI/CD Pipeline
-- **自動化品質檢查**：每次 push 執行 Ruff → Pyright → Bandit → pip-audit → pytest + Codecov 完整流程。
-- **Image 建置與發布**：main 分支在 CI 成功後自動發布 `latest` image 到 [GHCR](https://github.com/kyomind/WeaMind/pkgs/container/weamind)（支援 amd64/arm64）；正式版則由 release workflow 發布語意化版本 tags，例如 `1.2.2`、`1.2`、`1`。
+- **自動化品質檢查**：推送至 `main` 或向 `main` 提交 PR 時，執行 Ruff、Pyright、Bandit、pip-audit 與 pytest。
+- **Image 建置與發布**：main 分支在 CI 成功後自動發布 `latest` image 到 [GHCR](https://github.com/kyomind/WeaMind/pkgs/container/weamind)（支援 amd64/arm64）；推送 `v*` tag 時則由 release workflow 發布語意化版本 tags，例如 `1.2.2`、`1.2`、`1`。
 - **三重安全掃描**：主 CI 流程 + CodeQL（程式碼安全掃描）+ SonarCloud（技術債與品質監控）。
 - **Release 驅動的 CD 流程**：遵循 [Semantic Versioning](https://semver.org/)，Git tag 會自動發布正式版 image，並對 [weamind-infra](https://github.com/kyomind/weamind-infra) 建立版本更新 PR，完成 app repo 在 CD 中應負責的交付流程。
 

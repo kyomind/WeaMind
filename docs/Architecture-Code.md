@@ -11,7 +11,7 @@ WeaMind 是一個基於 FastAPI 的 LINE Bot 天氣查詢服務，採用 Domain-
 - **資料庫**: PostgreSQL + SQLAlchemy 2.0 ORM
 - **快取**: Redis (處理併發鎖定)
 - **外部服務**: LINE Bot SDK v3
-- **部署**: Docker + Docker Compose
+- **本機開發**：Docker Compose；正式環境使用 Kubernetes，設定見 [weamind-infra](https://github.com/kyomind/weamind-infra)。
 - **套件管理**: uv
 
 ### 設計原則
@@ -297,4 +297,4 @@ def find_nearest_location(session: Session, lat: float, lon: float) -> Location 
 4. **技術亮點**: 智慧地點搜尋、併發鎖定、地址優先+GPS備援策略
 5. **擴展性**: 模組化設計，易於添加新功能或外部服務整合
 
-這個架構為 V1.0 MVP 版本，後續會演進到 K8s 部署和完整監控體系。
+本節記錄 V1.0 MVP 的設計，現行部署以 weamind-infra 為準。
