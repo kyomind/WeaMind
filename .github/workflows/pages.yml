@@ -18,11 +18,11 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  deploy:
+  # Upload and deploy stay in separate jobs: deploy-pages can list zero artifacts a few
+  # hundred ms after a fresh upload, and the extra job gap avoids that race
+  # (actions/deploy-pages#451). Do not rerun a failed deploy job; dispatch a new run.
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
       - name: Add CodeWiki under /wiki/
@@ -30,5 +30,13 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with:
           path: docs/site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - id: deployment
         uses: actions/deploy-pages@v5
