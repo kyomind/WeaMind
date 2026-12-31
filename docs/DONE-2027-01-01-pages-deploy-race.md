@@ -6,6 +6,7 @@
 
 - `af9ea7f` 的首次 Pages 部署（run `53015140098`）因 artifact 列表可見性延遲失敗；同日改用 `workflow_dispatch` 開新 run `53050291432` 成功（deployment `8994948227`，`22:43:29Z`）。線上 `/WeaMind/wiki/` 已是新聚類版（metadata `3fa92a2`、`gpt-6.3-astra`）。
 - 關鍵教訓：這種 `No artifacts named "github-pages"` 失敗**不要 rerun 同一個 run**——會再上傳一個同名 artifact，deploy 端變成 `Multiple artifacts named "github-pages" ... count 2`（上游 `#451`／`#338`）。要開新 run：`gh workflow run pages.yml --ref main`。
+- 已把 `.github/workflows/pages.yml` 拆成 `build`（checkout + 上傳）與 `deploy` 兩個 job（`3c52c1f`）；`workflow_dispatch` run `53050999483` 驗證成功，finalize 到查詢相隔約 11.6 秒（原本約 0.23 秒），`Found 1 artifact(s)`。`weamind-infra/.github/workflows/pages.yml` 的鏡像未同步改。
 - 無未結待辦。
 
 ## 失敗與診斷
