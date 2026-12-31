@@ -5,7 +5,7 @@
 ## MEMOS
 
 - 2027-01-01 第一輪：全 repo 稽核（正確、安全、負載、測試、速度、精簡），Must fix 1 條、Should fix 5 條、Nice to have 6 條。`1371de0` 修掉其中 5 條（Redis 鎖逾時、分享地址「台灣」前綴、最近查過去重、天氣 DB 錯誤被吞、移除死函式 `record_user_query`）。
-- 2027-01-01 第二輪：使用者指示其餘全部照做，`177b11f` 完成下列 7 條。`docs/Architecture-Code.md` 已同步；`docs/wiki/` 仍是 2026-11-06（commit `d5bb54d`）由外部 codewiki 工具產生的舊版，repo 內沒有產生器，未重新產生。
+- 2027-01-01 第二輪：使用者指示其餘全部照做，`177b11f` 完成下列 7 條。`docs/Architecture-Code.md` 已同步；`docs/wiki/` 於同日用 codewiki 2.0.0（`codewiki generate --update -o docs/wiki`，gpt-6.3-astra）重生成：131 個 commit、20 個 app 檔的落差讓 updater 判定 fallback full build，模組樹重新聚類（8 模組 → 6 模組），另以 `HTMLGenerator` 補產 `index.html`。
 - 無未結待辦。
 
 ## 第一輪已修
