@@ -1,6 +1,5 @@
 """Provide forecast retrieval operations."""
 
-import logging
 from collections.abc import Sequence
 from datetime import UTC, datetime, timedelta
 
@@ -9,44 +8,12 @@ from sqlalchemy.orm import Session
 
 from app.weather.models import Weather
 
-logger = logging.getLogger(__name__)
-
 # 3-hour periods that make up a 24-hour forecast
 MAX_FORECAST_PERIODS = 8
 
 
 class WeatherService:
     """Service for handling weather queries with different location sources."""
-
-    @staticmethod
-    def get_weather_forecast_by_location(session: Session, location_id: int) -> list[Weather]:
-        """
-        Get weather forecast using sliding window logic to ensure consistent 24-hour forecast.
-
-        This function implements the sliding window strategy to guarantee users always see
-        a complete 24-hour (8 time periods) forecast, regardless of query time.
-
-        Args:
-            session: Database session
-            location_id: ID of the location to query weather for
-
-        Returns:
-            list[Weather]: List of 8 Weather objects representing 24-hour forecast,
-                          ordered by start_time. Empty list if no data found.
-        """
-        try:
-            weather_data = WeatherService.get_forecasts_by_locations(session, [location_id])[
-                location_id
-            ]
-            logger.info(
-                f"Retrieved {len(weather_data)} weather records for location_id={location_id}"
-            )
-
-        except Exception:
-            logger.exception(f"Error retrieving weather forecast for location_id={location_id}")
-            return []
-        else:
-            return weather_data
 
     @staticmethod
     def get_forecasts_by_locations(

@@ -136,8 +136,12 @@ def test_shared_resolution_supports_taiwan_address_forms(
     )
     county_result = resolve_shared_location(session, 35.0, 139.0, "新竹縣竹北市縣政九路146號")
     city_result = resolve_shared_location(session, 35.0, 139.0, "基隆市中正區中正路1號")
+    prefixed_result = resolve_shared_location(
+        session, 35.0, 139.0, "302台灣新竹縣竹北市縣政九路146號"
+    )
     assert county_result.locations[0].id == county.id
     assert city_result.locations[0].id == provincial_city.id
+    assert prefixed_result.locations[0].id == county.id
 
 
 class TestWeatherService:
@@ -160,7 +164,9 @@ class TestWeatherService:
         create_weather_data_with_fetchtime(session, location.id, fetched_at)
 
         # Query weather data
-        weather_data = WeatherService.get_weather_forecast_by_location(session, location.id)
+        weather_data = WeatherService.get_forecasts_by_locations(session, [location.id])[
+            location.id
+        ]
 
         # Should return data (fresh within 6.5 hours)
         assert len(weather_data) > 0
@@ -182,7 +188,9 @@ class TestWeatherService:
         create_weather_data_with_fetchtime(session, location.id, fetched_at)
 
         # Query weather data
-        weather_data = WeatherService.get_weather_forecast_by_location(session, location.id)
+        weather_data = WeatherService.get_forecasts_by_locations(session, [location.id])[
+            location.id
+        ]
 
         # Should return data (exactly at boundary, should be acceptable)
         assert len(weather_data) > 0
@@ -206,7 +214,9 @@ class TestWeatherService:
         )
 
         # Query weather data
-        weather_data = WeatherService.get_weather_forecast_by_location(session, location.id)
+        weather_data = WeatherService.get_forecasts_by_locations(session, [location.id])[
+            location.id
+        ]
 
         # Should return empty list (data too stale)
         assert len(weather_data) == 0

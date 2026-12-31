@@ -85,7 +85,7 @@ def _result_for_location(
     session: Session, location: ResolvedLocation, user: User | None
 ) -> WeatherQueryResult:
     """Query weather and record history for an already resolved Location."""
-    weather = WeatherService.get_weather_forecast_by_location(session, location.id)
+    weather = WeatherService.get_forecasts_by_locations(session, [location.id])[location.id]
     _record_history(session, user, location.id)
     return WeatherQueryResult(
         outcome=QueryOutcome.FORECAST if weather else QueryOutcome.NO_WEATHER,

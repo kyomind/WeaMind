@@ -106,6 +106,9 @@ def resolve_shared_location(
 
 def _from_address(session: Session, address: str) -> Location | None:
     """Find an exact persisted division extracted from a Taiwan address."""
+    # Device geocoders often prefix the country; the county pattern would otherwise
+    # start matching inside that prefix and fail validation.
+    address = re.sub(r"[臺台]灣(?:省)?", "", address, count=1)
     patterns = (
         r"(台北市|臺北市|新北市|桃園市|台中市|臺中市|台南市|臺南市|高雄市)([\u4e00-\u9fff]{1,3}區)",
         r"([\u4e00-\u9fff]{2,3}縣)([\u4e00-\u9fff]{1,3}[鄉鎮市區])",

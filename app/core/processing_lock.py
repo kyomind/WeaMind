@@ -27,6 +27,9 @@ if TYPE_CHECKING:
 
 logger = logging.getLogger(__name__)
 
+# A dead Redis must fail open fast: the LINE reply token expires after 60 seconds.
+REDIS_TIMEOUT_SECONDS = 0.5
+
 
 class ProcessingLockService:
     """Service for managing processing locks using Redis."""
@@ -44,7 +47,12 @@ class ProcessingLockService:
         # Reuse existing connection if available
         if self._redis_client is None:
             try:
-                self._redis_client = redis.from_url(settings.REDIS_URL, decode_responses=True)
+                self._redis_client = redis.from_url(
+                    settings.REDIS_URL,
+                    decode_responses=True,
+                    socket_connect_timeout=REDIS_TIMEOUT_SECONDS,
+                    socket_timeout=REDIS_TIMEOUT_SECONDS,
+                )
                 # Test connection to ensure Redis is reachable
                 self._redis_client.ping()
                 logger.info("Redis connection established for processing lock")
@@ -92,6 +100,8 @@ class ProcessingLockService:
                 return False
         except (ConnectionError, RedisError) as e:
             logger.warning(f"Failed to acquire processing lock, allowing processing: {e}")
+            # Drop the client so the next request reconnects instead of reusing a dead pool
+            self._redis_client = None
             # Fail-open strategy: continue processing despite Redis errors
             return True
 

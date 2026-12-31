@@ -7,6 +7,7 @@ from unittest.mock import patch
 
 import pytest
 from sqlalchemy import Engine, create_engine, select
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.core.database import Base
@@ -214,3 +215,19 @@ def test_preset_query_without_configured_location(
         session.add(User(line_user_id="blank"))
     result = query_preset("blank", "office", session_factory=factory)
     assert result.outcome == QueryOutcome.PRESET_NOT_SET
+
+
+def test_forecast_query_failure_propagates(
+    workflow_db: tuple[sessionmaker[Session], Location],
+) -> None:
+    """Let a forecast database failure reach the event layer instead of looking like no data."""
+    factory, _ = workflow_db
+    with patch(
+        "app.weather.workflow.WeatherService.get_forecasts_by_locations",
+        side_effect=SQLAlchemyError("connection lost"),
+    ):
+        with pytest.raises(SQLAlchemyError):
+            query_text("松山", "known", session_factory=factory)
+
+    with factory() as session:
+        assert session.scalars(select(UserQuery)).all() == []

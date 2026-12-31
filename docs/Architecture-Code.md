@@ -174,8 +174,7 @@ class User(Base):
 - `create_user_if_not_exists`: 使用者建立/重新啟用
 - `get_user_by_line_id`: 使用者查詢
 - `set_user_location`: 位置設定 (含行政區劃驗證)
-- `record_user_query`: 查詢歷史記錄
-- `get_recent_queries`: 最近查詢取得
+- `get_recent_queries`: 最近查詢取得（在資料庫去重，每個地點取最新一筆）
 
 ### 5. 天氣服務模組 (`app/weather/`)
 
@@ -229,7 +228,7 @@ def find_nearest_location(session: Session, lat: float, lon: float) -> Location 
 - `GET /weather/forecasts?county=臺北市` 回傳整個縣市；`?location=新北市永和區` 可重複，最多 20 個。兩種參數必須且只能提供一種。
 - 不存在的縣市回 404，不存在的 Location 直接略過，參數錯誤回 422。名稱須與資料庫完全相同，不做「台→臺」轉換。
 - 新鮮度、批次與時段規則只定義在 `WeatherService.get_forecasts_by_locations`，Bot 與 API 共用，且不論查幾個 Location 都只查詢一次。
-- 資料庫錯誤在 API 會回 5xx；Bot 使用的 `get_weather_forecast_by_location` 則維持記錄錯誤並回傳空預報。
+- 資料庫錯誤在 API 回 5xx，在 Bot 則往事件層傳，由處理器回覆「系統暫時有點忙」並計為 handler_error。
 - 這不是 Weather Query，不會寫入 Query History。
 
 ## 核心業務流程

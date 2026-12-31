@@ -3,6 +3,7 @@
 import base64
 import hashlib
 import hmac
+from datetime import UTC, datetime, timedelta
 from unittest.mock import patch
 from uuid import uuid4
 
@@ -16,10 +17,23 @@ from app.user.service import (
     get_location_by_county_district,
     get_recent_queries,
     get_user_by_line_id,
-    record_user_query,
     set_user_location,
 )
 from app.weather.models import Location
+
+
+def insert_query_history(
+    session: Session, user_id: int, location_id: int, minutes_ago: int
+) -> None:
+    """Insert one query history row at a fixed age."""
+    session.add(
+        UserQuery(
+            user_id=user_id,
+            location_id=location_id,
+            query_time=datetime.now(UTC) - timedelta(minutes=minutes_ago),
+        )
+    )
+    session.commit()
 
 
 def test_root(client: TestClient) -> None:
@@ -406,37 +420,6 @@ class TestUserRouterAdditional:
 class TestUserQueryHistory:
     """Test user query history functionality."""
 
-    def test_record_user_query(self, session: Session) -> None:
-        """Test recording a user query."""
-        # Create user and location
-        line_user_id = str(uuid4())
-        user = User(line_user_id=line_user_id)
-        session.add(user)
-
-        location = Location(
-            geocode="test_query001",
-            county="台北市",
-            district="中正區",
-            full_name="台北市中正區",
-        )
-        session.add(location)
-        session.commit()
-
-        # Record query
-        record_user_query(session, user.id, location.id)
-
-        # Verify query was recorded
-        query_record = (
-            session.query(UserQuery)
-            .filter(UserQuery.user_id == user.id, UserQuery.location_id == location.id)
-            .first()
-        )
-
-        assert query_record is not None
-        assert query_record.user_id == user.id
-        assert query_record.location_id == location.id
-        assert query_record.query_time is not None
-
     def test_get_recent_queries_no_queries(self, session: Session) -> None:
         """Test getting recent queries when user has no queries."""
         # Create user
@@ -473,8 +456,8 @@ class TestUserQueryHistory:
         session.commit()
 
         # Record queries
-        record_user_query(session, user.id, location1.id)
-        record_user_query(session, user.id, location2.id)
+        insert_query_history(session, user.id, location1.id, minutes_ago=10)
+        insert_query_history(session, user.id, location2.id, minutes_ago=1)
 
         # Get recent queries
         recent_locations = get_recent_queries(session, user.id)
@@ -519,9 +502,9 @@ class TestUserQueryHistory:
         session.commit()
 
         # Record queries for all locations
-        record_user_query(session, user.id, home_location.id)
-        record_user_query(session, user.id, work_location.id)
-        record_user_query(session, user.id, other_location.id)
+        insert_query_history(session, user.id, home_location.id, minutes_ago=3)
+        insert_query_history(session, user.id, work_location.id, minutes_ago=2)
+        insert_query_history(session, user.id, other_location.id, minutes_ago=1)
 
         # Get recent queries
         recent_locations = get_recent_queries(session, user.id)
@@ -551,12 +534,43 @@ class TestUserQueryHistory:
         session.commit()
 
         # Record queries for all locations
-        for location in locations:
-            record_user_query(session, user.id, location.id)
+        for index, location in enumerate(locations):
+            insert_query_history(session, user.id, location.id, minutes_ago=len(locations) - index)
 
         # Get recent queries with limit=2
         recent_locations = get_recent_queries(session, user.id, limit=2)
         assert len(recent_locations) == 2
+        assert recent_locations[0].id == locations[4].id
+        assert recent_locations[1].id == locations[3].id
+
+    def test_get_recent_queries_survives_repeated_location_flood(self, session: Session) -> None:
+        """Test that repeated queries for one location do not hide older distinct ones."""
+        user = User(line_user_id=str(uuid4()))
+        session.add(user)
+        locations = [
+            Location(
+                geocode=f"test_query_flood_{index}",
+                county="台北市",
+                district=f"區域{index}",
+                full_name=f"台北市區域{index}",
+            )
+            for index in range(3)
+        ]
+        session.add_all(locations)
+        session.commit()
+
+        insert_query_history(session, user.id, locations[0].id, minutes_ago=300)
+        insert_query_history(session, user.id, locations[1].id, minutes_ago=200)
+        for minutes_ago in range(100):
+            insert_query_history(session, user.id, locations[2].id, minutes_ago=minutes_ago)
+
+        recent_locations = get_recent_queries(session, user.id)
+
+        assert [location.id for location in recent_locations] == [
+            locations[2].id,
+            locations[1].id,
+            locations[0].id,
+        ]
 
     def test_get_recent_queries_nonexistent_user(self, session: Session) -> None:
         """Test getting recent queries for nonexistent user."""

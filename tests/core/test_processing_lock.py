@@ -40,7 +40,12 @@ class TestProcessingLockService:
         result = service._get_redis_client()
 
         assert result == mock_redis
-        mock_from_url.assert_called_once_with("redis://localhost:6379/0", decode_responses=True)
+        mock_from_url.assert_called_once_with(
+            "redis://localhost:6379/0",
+            decode_responses=True,
+            socket_connect_timeout=0.5,
+            socket_timeout=0.5,
+        )
         mock_redis.ping.assert_called_once()
 
     @patch("app.core.processing_lock.redis.from_url")
@@ -157,6 +162,7 @@ class TestProcessingLockService:
             result = service.try_acquire_lock("test:key")
 
         assert result is True  # Fail open
+        assert service._redis_client is None  # Dead client is dropped for reconnect
         assert "Failed to acquire processing lock, allowing processing" in caplog.text
 
     def test_build_lock_key_success(self) -> None:
