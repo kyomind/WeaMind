@@ -3,25 +3,14 @@
 from pathlib import Path
 from unittest.mock import patch
 
-from app.core.admin_divisions import (
-    AdminDivisionsManager,
-    initialize_admin_divisions,
-    is_valid_taiwan_division,
-)
+from app.core.admin_divisions import AdminDivisionsManager, is_valid_taiwan_division
 
 
 class TestAdminDivisionsManager:
     """Test administrative divisions manager functionality."""
 
-    def test_singleton_pattern(self) -> None:
-        """Test that AdminDivisionsManager follows singleton pattern."""
-        manager1 = AdminDivisionsManager()
-        manager2 = AdminDivisionsManager()
-        assert manager1 is manager2
-
     def test_initialization(self) -> None:
         """Test that manager initializes correctly."""
-        initialize_admin_divisions()
         manager = AdminDivisionsManager()
         assert manager.get_valid_divisions_count() > 0
 
@@ -67,10 +56,7 @@ class TestAdminDivisionsManager:
     def test_file_not_found_error(self) -> None:
         """Test behavior when admin divisions JSON file is missing."""
         with patch.object(Path, "exists", return_value=False):
-            # Bypass singleton __new__ so the global instance is not mutated
-            manager = object.__new__(AdminDivisionsManager)
-            manager._valid_divisions = None
-            manager._load_admin_divisions()
+            manager = AdminDivisionsManager()
 
             # Should handle missing file gracefully
             assert manager._valid_divisions == set()
@@ -79,10 +65,7 @@ class TestAdminDivisionsManager:
     def test_json_load_exception(self) -> None:
         """Test behavior when JSON loading fails."""
         with patch("builtins.open", side_effect=Exception("File read error")):
-            # Bypass singleton __new__ so the global instance is not mutated
-            manager = object.__new__(AdminDivisionsManager)
-            manager._valid_divisions = None
-            manager._load_admin_divisions()
+            manager = AdminDivisionsManager()
 
             # Should handle JSON load error gracefully
             assert manager._valid_divisions == set()
@@ -90,8 +73,7 @@ class TestAdminDivisionsManager:
 
     def test_validation_with_unloaded_divisions(self) -> None:
         """Test validation behavior when divisions are not loaded."""
-        # Bypass singleton __new__ so the global instance is not mutated
-        manager = object.__new__(AdminDivisionsManager)
+        manager = AdminDivisionsManager()
         manager._valid_divisions = None
 
         # Should return False and log warning

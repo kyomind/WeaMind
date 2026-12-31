@@ -6,8 +6,9 @@ from unittest.mock import patch
 
 import pytest
 from fastapi.testclient import TestClient
+from reply_double import InMemoryReplyMessenger
 
-from app.line.messaging import InMemoryReplyMessenger, SendErrorCategory, TextRecipe
+from app.line.messaging import SendErrorCategory, TextRecipe
 
 
 @pytest.mark.parametrize(

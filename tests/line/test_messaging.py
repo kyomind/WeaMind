@@ -13,17 +13,16 @@ from linebot.v3.messaging import (
     TextMessage,
 )
 from linebot.v3.messaging.exceptions import ApiException
+from reply_double import InMemoryReplyMessenger, SentReply
 from urllib3.exceptions import HTTPError
 
 from app.line.messaging import (
-    InMemoryReplyMessenger,
     LineSdkReplyMessenger,
     LocationRequestRecipe,
     MessageChoice,
     MessageChoicesRecipe,
     SendErrorCategory,
     SendResult,
-    SentReply,
     TextRecipe,
 )
 

@@ -2,6 +2,7 @@
 
 import logging
 import sys
+from logging.handlers import RotatingFileHandler
 from pathlib import Path
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -31,7 +32,6 @@ class Settings(BaseSettings):
     LINE_CHANNEL_ACCESS_TOKEN: str
     # LINE Login settings
     LINE_CHANNEL_ID: str | None = None
-    ENABLE_ID_TOKEN_SIGNATURE_VERIFICATION: bool = True
 
     # Application URL settings
     # Required with no default: a missing value fails at startup instead of
@@ -99,7 +99,10 @@ def setup_logging() -> None:
 
     # Setup handlers: console and file
     console_handler = logging.StreamHandler(sys.stdout)
-    file_handler = logging.FileHandler(logs_dir / "app.log", encoding="utf-8")
+    # Bound the file: a container filesystem does not shrink between deploys
+    file_handler = RotatingFileHandler(
+        logs_dir / "app.log", maxBytes=1_000_000, backupCount=3, encoding="utf-8"
+    )
 
     # Basic logging configuration
     logging.basicConfig(

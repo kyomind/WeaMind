@@ -1,8 +1,8 @@
 """
 Taiwan administrative divisions management.
 
-This module provides a singleton to load and validate Taiwan administrative divisions
-from the static JSON data file during application startup.
+This module loads and validates Taiwan administrative divisions from the static JSON
+data file when the module-level manager is created.
 """
 
 import json
@@ -13,21 +13,12 @@ logger = logging.getLogger(__name__)
 
 
 class AdminDivisionsManager:
-    """Singleton manager for Taiwan administrative divisions validation."""
-
-    _instance = None
-    _valid_divisions: set[str] | None = None
-
-    def __new__(cls) -> "AdminDivisionsManager":
-        """Ensure singleton pattern."""
-        if cls._instance is None:
-            cls._instance = super().__new__(cls)
-        return cls._instance
+    """Manage Taiwan administrative divisions validation."""
 
     def __init__(self) -> None:
-        """Initialize the manager (only once due to singleton)."""
-        if self._valid_divisions is None:
-            self._load_admin_divisions()
+        """Load the administrative divisions."""
+        self._valid_divisions: set[str] | None = None
+        self._load_admin_divisions()
 
     def _load_admin_divisions(self) -> None:
         """
@@ -105,16 +96,3 @@ def is_valid_taiwan_division(full_name: str) -> bool:
         bool: True if valid Taiwan administrative division, False otherwise
     """
     return admin_divisions_manager.is_valid_division(full_name)
-
-
-def initialize_admin_divisions() -> None:
-    """
-    Initialize the administrative divisions manager.
-
-    This function should be called during application startup to ensure
-    the admin divisions data is loaded early.
-    """
-    global admin_divisions_manager
-    admin_divisions_manager = AdminDivisionsManager()
-    count = admin_divisions_manager.get_valid_divisions_count()
-    logger.info(f"Admin divisions manager initialized with {count} divisions")

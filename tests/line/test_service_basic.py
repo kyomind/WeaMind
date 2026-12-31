@@ -3,11 +3,11 @@
 from collections.abc import Callable
 from unittest.mock import Mock, patch
 
+from reply_double import InMemoryReplyMessenger, SentReply
+
 from app.core.config import settings
 from app.line.messaging import (
-    InMemoryReplyMessenger,
     SendResult,
-    SentReply,
     TextRecipe,
 )
 from app.line.service import (

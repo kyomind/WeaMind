@@ -6,7 +6,6 @@ from fastapi import FastAPI, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
-from app.core.admin_divisions import initialize_admin_divisions
 from app.core.config import settings, setup_logging
 from app.line import metrics as line_metrics
 from app.line.router import router as line_router
@@ -15,9 +14,6 @@ from app.weather.router import router as weather_router
 
 # Setup logging
 setup_logging()
-
-# Initialize administrative divisions data
-initialize_admin_divisions()
 
 # Get logger for this module
 logger = logging.getLogger(__name__)

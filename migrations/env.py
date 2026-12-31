@@ -1,21 +1,20 @@
 from logging.config import fileConfig
+
 from alembic import context
 from sqlalchemy import pool
 from sqlalchemy.engine import engine_from_config
+
 from app.core.config import settings
 from app.core.database import Base
 
 # Import all models so Alembic can detect them
 from app.user.models import User, UserQuery  # noqa: F401
-from app.weather.models import Location, Weather, Task  # noqa: F401
+from app.weather.models import Location, Task, Weather  # noqa: F401
 
 # Alembic configuration object for this script
 alembic_config = context.config
 
-alembic_config.set_main_option(
-    "sqlalchemy.url",
-    f"postgresql+psycopg://{settings.POSTGRES_USER}:{settings.POSTGRES_PASSWORD}@{settings.POSTGRES_HOST}/{settings.POSTGRES_DB}",
-)
+alembic_config.set_main_option("sqlalchemy.url", settings.database_url)
 
 if alembic_config.config_file_name is not None:
     fileConfig(alembic_config.config_file_name)

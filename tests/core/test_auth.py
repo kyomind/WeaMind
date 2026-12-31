@@ -1,7 +1,5 @@
 """Test authentication utilities."""
 
-import time
-from collections.abc import Callable
 from unittest.mock import AsyncMock, Mock, patch
 from uuid import uuid4
 
@@ -12,10 +10,8 @@ from fastapi.security import HTTPAuthorizationCredentials
 
 from app.core import auth as auth_module
 from app.core.auth import (
-    get_current_line_user_id,
     get_current_line_user_id_from_access_token,
     verify_line_access_token,
-    verify_line_id_token,
 )
 
 
@@ -190,115 +186,6 @@ class TestVerifyLineAccessToken:
             assert "network error" in exc_info.value.detail
 
 
-class TestVerifyLineIdToken:
-    """Test LINE ID Token verification."""
-
-    def test_verify_line_id_token_success(
-        self, create_jwt_token: Callable[[str, int], str]
-    ) -> None:
-        """Test successful LINE ID Token verification."""
-        line_user_id = str(uuid4())
-        token = create_jwt_token(line_user_id, 3600)
-
-        result = verify_line_id_token(token)
-
-        assert result == line_user_id
-
-    def test_verify_line_id_token_invalid_format(self) -> None:
-        """Test LINE ID Token verification with invalid format."""
-        invalid_token = "invalid.token"
-
-        with pytest.raises(HTTPException) as exc_info:
-            verify_line_id_token(invalid_token)
-
-        assert exc_info.value.status_code == 401
-        assert "Invalid LINE ID Token" in exc_info.value.detail
-
-    def test_verify_line_id_token_unsupported_algorithm(
-        self, create_custom_jwt_token: Callable[[dict, dict], str]
-    ) -> None:
-        """Test LINE ID Token verification with unsupported algorithm."""
-        header = {"alg": "HS256", "typ": "JWT"}  # Unsupported algorithm
-        payload = {
-            "iss": "https://access.line.me",
-            "sub": "test_user",
-            "exp": int(time.time()) + 3600,
-        }
-
-        token = create_custom_jwt_token(header, payload)
-
-        with pytest.raises(HTTPException) as exc_info:
-            verify_line_id_token(token)
-
-        assert exc_info.value.status_code == 401
-
-    def test_verify_line_id_token_no_expiration(
-        self, create_custom_jwt_token: Callable[[dict, dict], str]
-    ) -> None:
-        """Test LINE ID Token verification without expiration time."""
-        header = {"alg": "RS256", "typ": "JWT"}
-        payload = {
-            "iss": "https://access.line.me",
-            "sub": "test_user",
-            # No exp field
-        }
-
-        token = create_custom_jwt_token(header, payload)
-
-        with pytest.raises(HTTPException) as exc_info:
-            verify_line_id_token(token)
-
-        assert exc_info.value.status_code == 401
-
-    def test_verify_line_id_token_expired(
-        self, create_jwt_token: Callable[[str, int], str]
-    ) -> None:
-        """Test LINE ID Token verification with expired token."""
-        line_user_id = str(uuid4())
-        token = create_jwt_token(line_user_id, -3600)  # Expired 1 hour ago
-
-        with pytest.raises(HTTPException) as exc_info:
-            verify_line_id_token(token)
-
-        assert exc_info.value.status_code == 401
-
-    def test_verify_line_id_token_invalid_issuer(
-        self, create_custom_jwt_token: Callable[[dict, dict], str]
-    ) -> None:
-        """Test LINE ID Token verification with invalid issuer."""
-        header = {"alg": "RS256", "typ": "JWT"}
-        payload = {
-            "iss": "https://invalid.issuer.com",  # Invalid issuer
-            "sub": "test_user",
-            "exp": int(time.time()) + 3600,
-        }
-
-        token = create_custom_jwt_token(header, payload)
-
-        with pytest.raises(HTTPException) as exc_info:
-            verify_line_id_token(token)
-
-        assert exc_info.value.status_code == 401
-
-    def test_verify_line_id_token_no_user_id(
-        self, create_custom_jwt_token: Callable[[dict, dict], str]
-    ) -> None:
-        """Test LINE ID Token verification without user ID."""
-        header = {"alg": "RS256", "typ": "JWT"}
-        payload = {
-            "iss": "https://access.line.me",
-            "exp": int(time.time()) + 3600,
-            # No sub field
-        }
-
-        token = create_custom_jwt_token(header, payload)
-
-        with pytest.raises(HTTPException) as exc_info:
-            verify_line_id_token(token)
-
-        assert exc_info.value.status_code == 401
-
-
 class TestAuthDependencies:
     """Test FastAPI authentication dependencies."""
 
@@ -312,19 +199,6 @@ class TestAuthDependencies:
             mock_verify.return_value = line_user_id
 
             result = await get_current_line_user_id_from_access_token(token)
-
-            assert result == line_user_id
-            mock_verify.assert_called_once_with("test_token")
-
-    def test_get_current_line_user_id(self) -> None:
-        """Test get current LINE user ID from ID token dependency."""
-        line_user_id = str(uuid4())
-        token = HTTPAuthorizationCredentials(scheme="Bearer", credentials="test_token")
-
-        with patch("app.core.auth.verify_line_id_token") as mock_verify:
-            mock_verify.return_value = line_user_id
-
-            result = get_current_line_user_id(token)
 
             assert result == line_user_id
             mock_verify.assert_called_once_with("test_token")

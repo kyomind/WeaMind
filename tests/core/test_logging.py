@@ -32,15 +32,15 @@ class TestSetupLogging:
         mock_logging.DEBUG = 10
         mock_logging.INFO = 20
         mock_logging.WARNING = 30
-        mock_logging.FileHandler = Mock(return_value=Mock())
         mock_logging.StreamHandler = Mock(return_value=Mock())
         mock_logging.getLogger = Mock(return_value=Mock())
         mock_logging.basicConfig = Mock()
 
+    @patch("app.core.config.RotatingFileHandler")
     @patch("app.core.config.settings")
     @patch("app.core.config.logging")
     def test_setup_logging_function_executes_without_errors(
-        self, mock_logging: Mock, mock_settings: Mock
+        self, mock_logging: Mock, mock_settings: Mock, mock_rotating: Mock
     ) -> None:
         """Test that setup_logging executes without errors."""
         self._setup_mocks(mock_logging, mock_settings)
@@ -55,12 +55,15 @@ class TestSetupLogging:
         mock_logging.basicConfig.assert_called_once()
 
         # Verify handlers were created
-        mock_logging.FileHandler.assert_called_once()
+        mock_rotating.assert_called_once()
         mock_logging.StreamHandler.assert_called_once()
 
+    @patch("app.core.config.RotatingFileHandler")
     @patch("app.core.config.settings")
     @patch("app.core.config.logging")
-    def test_setup_logging_development_mode(self, mock_logging: Mock, mock_settings: Mock) -> None:
+    def test_setup_logging_development_mode(
+        self, mock_logging: Mock, mock_settings: Mock, mock_rotating: Mock
+    ) -> None:
         """Test that setup_logging handles development mode correctly."""
         self._setup_mocks(mock_logging, mock_settings, debug=True, env="development")
 
@@ -73,9 +76,12 @@ class TestSetupLogging:
         call_args = mock_logging.basicConfig.call_args
         assert call_args[1]["level"] == 10  # DEBUG level
 
+    @patch("app.core.config.RotatingFileHandler")
     @patch("app.core.config.settings")
     @patch("app.core.config.logging")
-    def test_setup_logging_production_mode(self, mock_logging: Mock, mock_settings: Mock) -> None:
+    def test_setup_logging_production_mode(
+        self, mock_logging: Mock, mock_settings: Mock, mock_rotating: Mock
+    ) -> None:
         """Test that setup_logging handles production mode correctly."""
         self._setup_mocks(mock_logging, mock_settings, is_production=True, env="production")
 

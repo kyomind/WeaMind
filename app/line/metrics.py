@@ -75,6 +75,21 @@ def extract_event_types_from_body(body_text: str) -> list[str]:
     return event_types or ["unknown"]
 
 
+def _label(event_type: object, message_type: object) -> str:
+    """Map an event type and its optional message type to one metric label."""
+    if event_type == "message":
+        if message_type == "text":
+            return "message_text"
+        if message_type == "location":
+            return "message_location"
+        return "default"
+    if event_type in ("follow", "unfollow", "postback"):
+        return str(event_type)
+    if event_type is None:
+        return "unknown"
+    return "default"
+
+
 def normalize_event_type(event: dict[str, Any]) -> str:
     """
     Map a raw webhook event payload to the MVP event_type label set.
@@ -86,25 +101,9 @@ def normalize_event_type(event: dict[str, Any]) -> str:
         The normalized event_type label used by the Prometheus counters and
         histogram.
     """
-    raw_event_type = event.get("type")
-
-    if raw_event_type == "message":
-        message = event.get("message")
-        if not isinstance(message, dict):
-            return "default"
-
-        message_type = message.get("type")
-        if message_type == "text":
-            return "message_text"
-        if message_type == "location":
-            return "message_location"
-        return "default"
-
-    if raw_event_type in {"follow", "unfollow", "postback"}:
-        return str(raw_event_type)
-    if raw_event_type is None:
-        return "unknown"
-    return "default"
+    message = event.get("message")
+    message_type = message.get("type") if isinstance(message, dict) else None
+    return _label(event.get("type"), message_type)
 
 
 def normalize_runtime_event_type(event: object) -> str:
@@ -120,22 +119,8 @@ def normalize_runtime_event_type(event: object) -> str:
     Returns:
         The normalized event_type label used by event-level metrics.
     """
-    raw_event_type = getattr(event, "type", None)
-
-    if raw_event_type == "message":
-        message = getattr(event, "message", None)
-        message_type = getattr(message, "type", None)
-        if message_type == "text":
-            return "message_text"
-        if message_type == "location":
-            return "message_location"
-        return "default"
-
-    if raw_event_type in {"follow", "unfollow", "postback"}:
-        return str(raw_event_type)
-    if raw_event_type is None:
-        return "unknown"
-    return "default"
+    message = getattr(event, "message", None)
+    return _label(getattr(event, "type", None), getattr(message, "type", None))
 
 
 def record_webhook_received(event_types: Iterable[str]) -> None:

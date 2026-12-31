@@ -6,7 +6,6 @@ from datetime import UTC, datetime, timedelta
 import pytest
 from sqlalchemy.orm import Session
 
-from app.core.admin_divisions import initialize_admin_divisions
 from app.core.database import get_session
 from app.weather.models import Location, Weather
 
@@ -221,12 +220,6 @@ def create_weather_data_with_fetchtime() -> Callable[..., list[Weather]]:
         return weather_records
 
     return _create
-
-
-@pytest.fixture(scope="session", autouse=True)
-def _init_weather_admin_divisions() -> None:
-    """Initialize admin divisions once for the weather test session."""
-    initialize_admin_divisions()
 
 
 @pytest.fixture(autouse=True)

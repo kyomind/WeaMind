@@ -17,7 +17,7 @@ router = APIRouter(prefix="/users")
 
 
 @router.post("/locations")
-async def set_user_location(
+def set_user_location(
     payload: LocationSettingRequest,
     line_user_id: Annotated[str, Depends(get_current_line_user_id_from_access_token)],
     session: Annotated[Session, Depends(get_session)],

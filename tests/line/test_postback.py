@@ -5,13 +5,12 @@ from unittest.mock import ANY, Mock, patch
 
 import pytest
 from linebot.v3.webhooks import PostbackEvent
+from reply_double import InMemoryReplyMessenger, SentReply
 
 from app.line.messaging import (
-    InMemoryReplyMessenger,
     LocationRequestRecipe,
     MessageChoice,
     MessageChoicesRecipe,
-    SentReply,
     TextRecipe,
 )
 from app.line.postback import (
