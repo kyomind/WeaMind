@@ -4,7 +4,7 @@
 
 ## MEMOS
 
-已修正 [LINE 預報格式](../app/line/weather_presentation.py)。有預報但缺少最高溫時，該時段顯示 `🌡️無資料`，其餘欄位照常顯示。整份預報為空仍沿用[原本的回覆](wiki/user_interaction_and_line_integration/line_messaging_and_presentation.md)。
+已修正 [LINE 預報格式](../app/line/weather_presentation.py)。有預報但缺少最高溫時，該時段顯示 `🌡️無資料`，其餘欄位照常顯示。2027-01-02 隨 `v1.5.2` 上線，正式 LINE 回覆尚未遇到缺值案例可驗證。整份預報為空仍沿用[原本的回覆](wiki/user_interaction_and_line_integration/line_messaging_and_presentation.md)。
 
 ## 原因與驗證
 
