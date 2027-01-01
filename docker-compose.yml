@@ -11,7 +11,7 @@ services:
     networks:
       - wea-net
   db:
-    image: postgres:17.5-bookworm
+    image: postgres:17.12-bookworm
     env_file:
       - .env
     ports:
@@ -19,7 +19,7 @@ services:
     networks:
       - wea-net
   redis:
-    image: redis:8.2.8-bookworm
+    image: redis:8.2.13-bookworm
     networks:
       - wea-net
 
