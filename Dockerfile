@@ -1,6 +1,9 @@
 # The uv project no longer updates its Bookworm images, so take uv from a pinned image instead
+# Dependabot only reads FROM lines, so uv needs its own stage to get version updates
+FROM ghcr.io/astral-sh/uv:0.14.0 AS uv
+
 FROM python:3.12-slim-bookworm
-COPY --from=ghcr.io/astral-sh/uv:0.14.0 /uv /uvx /usr/local/bin/
+COPY --from=uv /uv /uvx /usr/local/bin/
 
 # Use 'code' to avoid confusion with the 'app' directory
 WORKDIR /code
